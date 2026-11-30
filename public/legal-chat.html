@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trợ lý tra cứu văn bản pháp luật</title>
+<style>
+  :root{
+    --bg:#f4f6f5; --surface:#ffffff; --border:#dde5e0;
+    --primary:#0a3d2c; --accent:#c75b2a; --accent-hover:#ad4d22;
+    --text:#14201b; --muted:#52635a;
+    --warn-bg:#fef8e7; --warn-border:#f0d48a; --warn-text:#6c4a06;
+    --err-bg:#fdecec; --err-border:#f3c2c0; --err-text:#8c1d18;
+    --ok-bg:#e8f5ee; --ok-border:#bfe3cd; --ok-text:#14532d;
+    --info-bg:#eef6fa; --info-border:#bad7e8; --info-text:#114661;
+    --notice-bg:#f3f5f8; --notice-border:#cfd8e3; --notice-text:#2c3b4c;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.5;display:flex;flex-direction:column}
+  .head{background:var(--primary);color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto}
+  .head h1{font-size:15px;margin:0;font-weight:650}
+  .close-btn{background:transparent;border:0;color:#fff;font-size:20px;line-height:1;padding:4px 8px;cursor:pointer;border-radius:6px}
+  .close-btn:hover{background:rgba(255,255,255,.15)}
+  .disclaimer{background:#e9f1ed;border-bottom:1px solid #c6dcd1;color:#143b2d;padding:8px 14px;font-size:12.5px;font-weight:600;flex:0 0 auto}
+  .scroll{flex:1 1 auto;overflow-y:auto;padding:12px 14px}
+  .greet{font-size:13.5px;margin:0 0 10px}
+  .docs-box{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+  .docs-box h2{font-size:13px;margin:0 0 6px;color:var(--primary)}
+  .docs-box ul{margin:0;padding-left:18px;font-size:13px}
+  .docs-box li{margin:2px 0}
+  .docs-empty{font-size:13px;color:var(--muted);margin:0}
+  .suggest{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+  .suggest button{text-align:left;background:#fff;color:var(--info-text);border:1px solid #96c2dc;border-radius:8px;padding:8px 11px;font:inherit;font-size:13px;cursor:pointer}
+  .suggest button:hover:not(:disabled){background:#e1f0f8}
+  .turn{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+  .turn.error-card{background:var(--err-bg);border-color:var(--err-border);color:var(--err-text)}
+  .turn.notice-card{background:var(--notice-bg);border-color:var(--notice-border);color:var(--notice-text)}
+  .turn.info-card{background:var(--info-bg);border-color:var(--info-border);color:var(--info-text)}
+  .question-echo{font-size:12.5px;color:var(--muted);margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid #eef2f0}
+  .status-badge{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;margin-bottom:8px}
+  .badge-answered{background:var(--ok-bg);color:var(--ok-text);border:1px solid var(--ok-border)}
+  .badge-notice{background:var(--notice-bg);color:var(--notice-text);border:1px solid var(--notice-border)}
+  .badge-info{background:var(--info-bg);color:var(--info-text);border:1px solid var(--info-border)}
+  .badge-error{background:var(--err-bg);color:var(--err-text);border:1px solid var(--err-border)}
+  .answer-body{font-size:14px;line-height:1.6;word-break:break-word}
+  .warnings-box{margin-top:10px;background:var(--warn-bg);border:1px solid var(--warn-border);color:var(--warn-text);border-radius:8px;padding:8px 11px;font-size:12.5px}
+  .warnings-box ul{margin:4px 0 0;padding-left:16px}
+  .clarify-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .clarify-btn{text-align:left;background:#fff;color:#114661;border:1px solid #96c2dc;border-radius:8px;padding:8px 11px;font:inherit;font-size:13px;cursor:pointer}
+  .clarify-btn:hover:not(:disabled){background:#e1f0f8}
+  .citations-section{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+  .citations-section h3{font-size:13px;margin:0 0 8px;color:var(--primary)}
+  .citation-card{border:1px solid var(--border);border-radius:8px;padding:8px 11px;margin-bottom:6px;background:#fafcfb}
+  .citation-title{font-size:13px;font-weight:600;color:#10382a;margin-bottom:4px}
+  .citation-card details summary{cursor:pointer;font-size:12px;color:#1c5f48;font-weight:600}
+  .citation-quote{margin:6px 0 2px;padding:7px 10px;border-left:3px solid #79a794;background:#fff;font-size:13px;color:#273730;white-space:pre-wrap;word-break:break-word}
+  .loading{display:none;align-items:center;gap:10px;font-size:13px;color:var(--muted);padding:8px 2px}
+  .loading.active{display:flex}
+  .spinner{width:16px;height:16px;border:2.5px solid #d5e0da;border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite;flex:0 0 auto}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .foot{flex:0 0 auto;border-top:1px solid var(--border);background:var(--surface);padding:10px 14px 12px}
+  .note{font-size:12px;color:var(--muted);margin:0 0 8px}
+  textarea{width:100%;padding:9px 11px;border:1px solid #c4d1ca;border-radius:8px;font:inherit;resize:none;min-height:58px;max-height:140px}
+  textarea:focus{outline:2px solid rgba(10,61,44,.22);border-color:var(--primary)}
+  .foot-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+  .clear-btn{background:#fff;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+  .clear-btn:hover:not(:disabled){background:#f1f5f3}
+  .send-btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:8px 16px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+  .send-btn:hover:not(:disabled){background:var(--accent-hover)}
+  button:disabled{opacity:.55;cursor:not-allowed}
+</style>
+</head>
+<body>
+  <header class="head">
+    <h1>Trợ lý tra cứu văn bản pháp luật</h1>
+    <button id="close-btn" class="close-btn" type="button" aria-label="Đóng trợ lý tra cứu">&times;</button>
+  </header>
+
+  <div class="disclaimer" role="note">Công cụ tra cứu, cần đối chiếu văn bản gốc trước khi áp dụng.</div>
+
+  <div class="scroll" id="scroll-area">
+    <p class="greet">Xin chào! Bạn có thể hỏi về các văn bản pháp luật hiện có trong kho. Mỗi câu trả lời đều kèm trích dẫn nguyên văn để đối chiếu.</p>
+
+    <section class="docs-box" aria-label="Danh sách văn bản hiện có">
+      <h2>Văn bản hiện có</h2>
+      <div id="docs-list"><p class="docs-empty">Đang tải danh sách văn bản...</p></div>
+    </section>
+
+    <div class="suggest" id="suggest-box" aria-label="Câu hỏi gợi ý"></div>
+
+    <main id="turns-area" aria-live="polite"></main>
+    <div class="loading" id="loading-box">
+      <div class="spinner" aria-hidden="true"></div>
+      <div id="loading-text">Đang tra cứu và đối chiếu văn bản...</div>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <p class="note">Mỗi câu hỏi được xử lý độc lập: hãy nêu rõ tên văn bản hoặc Điều</p>
+    <form id="chat-form">
+      <textarea id="question" maxlength="2000" placeholder="Ví dụ: Điều 30 Nghị định 67/2026 quy định gì?" required aria-label="Câu hỏi tra cứu pháp luật"></textarea>
+      <div class="foot-row">
+        <button id="clear-btn" class="clear-btn" type="button">Xóa hội thoại</button>
+        <button id="send-btn" class="send-btn" type="submit">Gửi câu hỏi</button>
+      </div>
+    </form>
+  </footer>
+
+  <script src="/legal-chat.js" defer></script>
+</body>
+</html>

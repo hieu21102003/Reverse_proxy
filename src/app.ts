@@ -180,6 +180,38 @@ export async function createApp(
     return reply.send(await readFile(new URL('../public/playground.js', import.meta.url)));
   });
 
+  // Legal chat widget (L3.4 Phase B): floating button script + embed page.
+  // The widget script is inert until elib's /api/legal/widget-config says
+  // the current user may use it; the embed page itself holds no data —
+  // every API call goes through /api/elib/legal/* with the session cookie.
+  app.get('/legal-widget.js', async (_request, reply) => {
+    reply.type('text/javascript; charset=utf-8').header('Cache-Control', 'no-cache');
+    return reply.send(await readFile(new URL('../public/legal-widget.js', import.meta.url)));
+  });
+  app.get('/legal-chat.js', async (_request, reply) => {
+    reply.type('text/javascript; charset=utf-8').header('Cache-Control', 'no-cache');
+    return reply.send(await readFile(new URL('../public/legal-chat.js', import.meta.url)));
+  });
+  // Embed page: explicit same-origin framing policy for THIS route only.
+  // The CSP value mirrors the helmet defaults + the app connectSrc above
+  // (setting the header replaces helmet's, so nothing is loosened);
+  // frame-ancestors 'self' + X-Frame-Options SAMEORIGIN let Smart.Rail
+  // itself iframe it and nobody else.
+  app.get('/legal-chat.html', async (_request, reply) => {
+    reply
+      .type('text/html; charset=utf-8')
+      .header('Cache-Control', 'private, no-store')
+      .header(
+        'Content-Security-Policy',
+        "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; " +
+          "img-src 'self' data:; object-src 'none'; script-src 'self'; " +
+          "script-src-attr 'none'; style-src 'self' 'unsafe-inline'; " +
+          "connect-src 'self' https: http://localhost:* http://127.0.0.1:*"
+      )
+      .header('X-Frame-Options', 'SAMEORIGIN');
+    return reply.send(await readFile(new URL('../public/legal-chat.html', import.meta.url)));
+  });
+
   // pdf.js (vendored locally, lazy-loaded by the document viewer only —
   // not part of the initial page bundle). Worker is same-origin, which
   // the helmet CSP allows via script-src 'self' fallback for worker-src.

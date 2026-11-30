@@ -75,6 +75,9 @@ const ELIB_PROXY_BODY_LIMIT = 220 * 1024 * 1024;
  *   DELETE /api/admin/files/:fileId/toc/manual (clear manual TOC, P3)
  *   POST /api/admin/files/:fileId/toc/promote-auto (promote auto TOC, P3)
  *   POST /api/admin/files/:fileId/toc/reextract (queue TOC reextract, P3)
+ *   GET  /api/legal/widget-config     (legal chat widget gate, L3.4 Phase B)
+ *   GET  /api/legal/documents         (legal doc list so_hieu+ten_ngan, L3.4)
+ *   POST /api/legal/chat              (legal RAG chat, L3.4; auth + limits in elib)
  * Anything else (including elib's /internal/*, which is never under
  * /api/ and must stay unreachable from browsers) is refused here
  * instead of being forwarded.
@@ -117,6 +120,10 @@ const ELIB_ALLOWLIST_ADMIN_TOCS_LIST = /^admin\/tocs$/;
 const ELIB_ALLOWLIST_ADMIN_FILE_TOC = /^admin\/files\/[^/]+\/toc$/;
 const ELIB_ALLOWLIST_ADMIN_FILE_TOC_MANUAL = /^admin\/files\/[^/]+\/toc\/manual$/;
 const ELIB_ALLOWLIST_ADMIN_FILE_TOC_ACTION = /^admin\/files\/[^/]+\/toc\/(promote-auto|reextract)$/;
+/** Legal chat widget (L3.4 Phase B): config + doc list are read-only GET;
+ *  chat is POST-only. Auth, daily limit and rate limit stay in elib. */
+const ELIB_ALLOWLIST_LEGAL_GET = new Set(['legal/widget-config', 'legal/documents']);
+const ELIB_ALLOWLIST_LEGAL_POST = new Set(['legal/chat']);
 
 /**
  * Path-traversal guard for the wildcard segment. Checks both the raw
@@ -180,6 +187,13 @@ function isAllowlisted(wildcard: string, method: string): boolean {
     return method === 'PUT' || method === 'DELETE';
   }
   if (ELIB_ALLOWLIST_ADMIN_FILE_TOC_ACTION.test(wildcard)) {
+    return method === 'POST';
+  }
+  // L3.4 legal widget: exact method+path pairs only.
+  if (ELIB_ALLOWLIST_LEGAL_GET.has(wildcard)) {
+    return method === 'GET' || method === 'HEAD';
+  }
+  if (ELIB_ALLOWLIST_LEGAL_POST.has(wildcard)) {
     return method === 'POST';
   }
   return ELIB_ALLOWLIST_EXACT.has(wildcard) || ELIB_ALLOWLIST_DOWNLOAD.test(wildcard);
