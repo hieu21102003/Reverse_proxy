@@ -166,7 +166,7 @@
       return 'Phiên đăng nhập đã hết hạn hoặc tài khoản chưa được cấp quyền dùng trợ lý. Vui lòng đăng nhập lại trên Smart.Rail.';
     }
     if (status === 503) {
-      return 'Trợ lý tra cứu văn bản pháp luật hiện chưa sẵn sàng. Vui lòng thử lại sau.';
+      return 'Trợ lý tra cứu hiện chưa sẵn sàng. Vui lòng thử lại sau.';
     }
     return 'Không thể xử lý câu hỏi lúc này. Vui lòng thử lại sau.';
   }
