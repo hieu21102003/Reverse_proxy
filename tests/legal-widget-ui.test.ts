@@ -17,6 +17,7 @@ import '../public/legal-chat.js';
 const widgetHelpers = (globalThis as unknown as {
   __legalWidgetHelpers: {
     shouldShowWidget: (config: unknown) => boolean;
+    shouldShowAnyWidget: (configs: unknown) => boolean;
     isCloseMessage: (data: unknown) => boolean;
     buildEmbedSrc: () => string;
     CLOSE_TYPE: string;
@@ -32,6 +33,11 @@ const chatHelpers = (globalThis as unknown as {
     trimTurns: (turns: unknown) => unknown[];
     extractDocuments: (data: unknown) => unknown[];
     errorMessageFor: (status: number, code: string) => string;
+    isStandardsAllowed: (config: unknown) => boolean;
+    standardsGateMessage: (config: unknown) => string | null;
+    formatStandardsCitationTitle: (c: Record<string, unknown>) => string;
+    lifecycleWarning: (status: unknown) => string | null;
+    STANDARDS_SUGGESTED_QUESTIONS: string[];
     MAX_TURNS: number;
   };
 }).__legalChatHelpers;
@@ -59,6 +65,26 @@ function startStubElib(): Promise<{ server: Server; url: string; hits: string[] 
     }
     if (req.method === 'GET' && url.pathname === '/api/legal/documents') {
       return sendJson(200, { documents: [{ so_hieu: '67/2026/NĐ-CP', ten_ngan: 'Nghị định về xây dựng' }] });
+    }
+    if (req.method === 'GET' && url.pathname === '/api/standards/widget-config') {
+      return sendJson(200, { enabled: true, allowed: true, dailyLimit: 30, remainingToday: 28 });
+    }
+    if (req.method === 'POST' && url.pathname === '/api/standards/chat') {
+      const chunks: Buffer[] = [];
+      req.on('data', (c: Buffer) => chunks.push(c));
+      req.on('end', () => {
+        let parsed: { question?: string } = {};
+        try { parsed = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { /* ignore */ }
+        sendJson(200, {
+          answer: `Trả lời tiêu chuẩn cho: ${parsed.question ?? ''}`,
+          citations: [{
+            standard_code: 'TCVN 14575', year: 2025, section_clause: '1',
+            heading_path: '1 Phạm vi áp dụng', pdf_page_start: 5, pdf_page_end: 5,
+            lifecycle_status: 'Active', quote: 'Nguyên văn phạm vi.'
+          }]
+        });
+      });
+      return;
     }
     if (req.method === 'POST' && url.pathname === '/api/legal/chat') {
       const chunks: Buffer[] = [];
@@ -95,6 +121,14 @@ describe('legal-widget helpers — cổng hiển thị + postMessage', () => {
     expect(widgetHelpers.isCloseMessage({ type: 'khac' })).toBe(false);
     expect(widgetHelpers.isCloseMessage('legal-widget:close')).toBe(false);
     expect(widgetHelpers.isCloseMessage(null)).toBe(false);
+  });
+
+  it('một nút nổi hiện khi pháp lý HOẶC tiêu chuẩn được phép (Stage D)', () => {
+    expect(widgetHelpers.shouldShowAnyWidget([{ enabled: true, allowed: true }, null])).toBe(true);
+    expect(widgetHelpers.shouldShowAnyWidget([null, { enabled: true, allowed: true }])).toBe(true);
+    expect(widgetHelpers.shouldShowAnyWidget([{ enabled: false, allowed: true }, { enabled: true, allowed: false }])).toBe(false);
+    expect(widgetHelpers.shouldShowAnyWidget([])).toBe(false);
+    expect(widgetHelpers.shouldShowAnyWidget(null)).toBe(false);
   });
 
   it('iframe trỏ tới trang embed cùng origin', () => {
@@ -140,6 +174,42 @@ describe('legal-chat helpers — escape, cảnh báo, hạn mức, lịch sử h
     expect(chatHelpers.errorMessageFor(429, 'RATE_LIMIT_EXCEEDED')).toContain('quá nhanh');
     expect(chatHelpers.errorMessageFor(401, 'UNAUTHORIZED')).toContain('đăng nhập lại');
     expect(chatHelpers.errorMessageFor(503, 'LEGAL_RAG_NOT_CONFIGURED')).toContain('chưa sẵn sàng');
+    expect(chatHelpers.errorMessageFor(429, 'STANDARDS_DAILY_LIMIT')).toContain('hết số lượt hỏi trong hôm nay');
+    expect(chatHelpers.errorMessageFor(401, 'UNAUTHORIZED')).toContain('đăng nhập lại');
+  });
+
+  it('cổng Tiêu chuẩn: chỉ mở khi enabled && allowed, kèm thông điệp thân thiện', () => {
+    expect(chatHelpers.isStandardsAllowed({ enabled: true, allowed: true })).toBe(true);
+    expect(chatHelpers.isStandardsAllowed({ enabled: false, allowed: true })).toBe(false);
+    expect(chatHelpers.isStandardsAllowed({ enabled: true, allowed: false })).toBe(false);
+    expect(chatHelpers.isStandardsAllowed(null)).toBe(false);
+    expect(chatHelpers.standardsGateMessage({ enabled: true, allowed: true })).toBeNull();
+    expect(chatHelpers.standardsGateMessage({ enabled: false, allowed: false })).toContain('chưa được bật');
+    expect(chatHelpers.standardsGateMessage(null)).toContain('chưa được bật');
+    expect(chatHelpers.standardsGateMessage({ enabled: true, allowed: false })).toContain('chưa được cấp quyền');
+  });
+
+  it('tiêu đề trích dẫn tiêu chuẩn gồm mã:năm, điều khoản, trang PDF', () => {
+    expect(chatHelpers.formatStandardsCitationTitle({
+      standard_code: 'TCVN 14575', year: 2025, section_clause: '1',
+      heading_path: '1 Phạm vi áp dụng', pdf_page_start: 5, pdf_page_end: 7
+    })).toBe('TCVN 14575:2025 – 1 – 1 Phạm vi áp dụng – trang PDF 5–7');
+    expect(chatHelpers.formatStandardsCitationTitle({
+      standard_code: 'TCVN 14575:2025', year: 2025, pdf_page_start: 5, pdf_page_end: 5
+    })).toBe('TCVN 14575:2025 – trang PDF 5');
+    expect(chatHelpers.formatStandardsCitationTitle({ standard_code: 'TCVN 14575' })).toBe('TCVN 14575');
+  });
+
+  it('cảnh báo vòng đời chỉ cho Superseded/Withdrawn', () => {
+    expect(chatHelpers.lifecycleWarning('Superseded')).toContain('đã bị thay thế');
+    expect(chatHelpers.lifecycleWarning('Withdrawn')).toContain('đã bị thu hồi');
+    expect(chatHelpers.lifecycleWarning('Active')).toBeNull();
+    expect(chatHelpers.lifecycleWarning(null)).toBeNull();
+  });
+
+  it('câu hỏi gợi ý tiêu chuẩn nêu mã hiệu thật của pilot', () => {
+    expect(chatHelpers.STANDARDS_SUGGESTED_QUESTIONS.length).toBeGreaterThan(0);
+    expect(chatHelpers.STANDARDS_SUGGESTED_QUESTIONS[0]).toContain('TCVN 14575:2025');
   });
 });
 
@@ -208,6 +278,23 @@ describe('legal widget — route tĩnh, header embed, allowlist proxy', () => {
     expect(JSON.parse(chat.body).answer).toContain('Điều 30 quy định gì?');
   });
 
+  it('standards widget-config + chat đi qua proxy đúng method (Stage D)', async () => {
+    const cfg = await app.inject({ method: 'GET', url: '/api/elib/standards/widget-config' });
+    expect(cfg.statusCode).toBe(200);
+    expect(JSON.parse(cfg.body)).toEqual({ enabled: true, allowed: true, dailyLimit: 30, remainingToday: 28 });
+
+    const chat = await app.inject({
+      method: 'POST',
+      url: '/api/elib/standards/chat',
+      headers: { 'content-type': 'application/json' },
+      payload: JSON.stringify({ question: 'Phạm vi áp dụng của TCVN 14575:2025 là gì?' })
+    });
+    expect(chat.statusCode).toBe(200);
+    const body = JSON.parse(chat.body);
+    expect(body.answer).toContain('TCVN 14575:2025');
+    expect(body.citations[0].standard_code).toBe('TCVN 14575');
+  });
+
   it('sai method / route legal lạ bị proxy chặn 404, không chạm elib', async () => {
     const before = stub.hits.length;
     for (const [method, url] of [
@@ -215,7 +302,11 @@ describe('legal widget — route tĩnh, header embed, allowlist proxy', () => {
       ['GET', '/api/elib/legal/chat'],
       ['POST', '/api/elib/legal/widget-config'],
       ['POST', '/api/elib/legal/documents'],
-      ['GET', '/api/elib/legal/unknown']
+      ['GET', '/api/elib/legal/unknown'],
+      ['POST', '/api/elib/standards/widget-config'],
+      ['GET', '/api/elib/standards/chat'],
+      ['DELETE', '/api/elib/standards/chat'],
+      ['GET', '/api/elib/standards/unknown']
     ] as const) {
       const res = await app.inject({ method, url });
       expect(res.statusCode, `${method} ${url}`).toBe(404);
@@ -242,6 +333,28 @@ describe('legal widget — kiểm tra tĩnh trên file', () => {
   it('trang chat không gửi lịch sử cho backend, chỉ gửi {question}', () => {
     expect(chatJs).toContain('body: JSON.stringify({ question: q })');
     expect(chatJs).not.toMatch(/JSON\.stringify\(\{[^}]*\b(turns|history|messages)\b/);
+  });
+
+  it('trang embed có tab Pháp lý | Tiêu chuẩn và cổng widget-config tiêu chuẩn', () => {
+    expect(chatHtml).toContain('id="tab-legal"');
+    expect(chatHtml).toContain('>Pháp lý</button>');
+    expect(chatHtml).toContain('id="tab-standards"');
+    expect(chatHtml).toContain('>Tiêu chuẩn</button>');
+    expect(chatHtml).toContain('id="standards-note"');
+    expect(chatJs).toContain("'/api/elib/standards/widget-config'");
+    expect(chatJs).toContain("'/api/elib/standards/chat'");
+    expect(chatJs).toContain('tabStandards.disabled = !standardsAllowed');
+  });
+
+  it('chế độ tiêu chuẩn: lịch sử riêng theo mode, trích dẫn render bằng textContent/escape', () => {
+    expect(chatJs).toContain("standards: 'standards-chat-turns-v1'");
+    expect(chatJs).toContain("legal: 'legal-chat-turns-v1'");
+    expect(chatJs).toContain('bq.textContent = cit.quote');
+    expect(chatJs).toContain('title.textContent = formatStandardsCitationTitle(cit)');
+    // Answer bodies (both modes) only via the escaping helper.
+    expect(chatJs).not.toMatch(/body\.innerHTML = (?!renderSafeAnswerHtml)/);
+    expect(widgetJs).toContain("'/api/elib/standards/widget-config'");
+    expect(widgetJs).toContain("'/api/elib/legal/widget-config'");
   });
 
   it('trang chat có 4 câu hỏi gợi ý và nút đóng gửi postMessage cùng origin', () => {

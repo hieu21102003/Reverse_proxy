@@ -1,6 +1,8 @@
-/* Legal chat floating widget (L3.4 Phase B) — Smart.Rail pages only.
- * Renders nothing unless elib's widget-config says the current user
- * may use it (enabled + allowed). The chat itself lives in a same-origin
+/* Legal + standards chat floating widget (L3.4 Phase B + Stage D) —
+ * Smart.Rail pages only. One button for both modes: renders nothing
+ * unless elib's legal OR standards widget-config says the current user
+ * may use that mode (enabled + allowed); the embed page gates each tab.
+ * The chat itself lives in a same-origin
  * iframe (/legal-chat.html?embed=1) loaded lazily on first open.
  * No tokens or secrets here: auth rides the httpOnly session cookie
  * on same-origin requests. postMessage is accepted only from our own
@@ -8,13 +10,17 @@
 (function () {
   'use strict';
 
-  var CONFIG_URL = '/api/elib/legal/widget-config';
+  var CONFIG_URLS = ['/api/elib/legal/widget-config', '/api/elib/standards/widget-config'];
   var EMBED_SRC = '/legal-chat.html?embed=1';
   var STORAGE_KEY = 'legal-widget-open-v1';
   var CLOSE_TYPE = 'legal-widget:close';
 
   function shouldShowWidget(config) {
     return Boolean(config && config.enabled === true && config.allowed === true);
+  }
+
+  function shouldShowAnyWidget(configs) {
+    return Array.isArray(configs) && configs.some(shouldShowWidget);
   }
 
   function isCloseMessage(data) {
@@ -29,6 +35,7 @@
   if (typeof globalThis !== 'undefined') {
     globalThis.__legalWidgetHelpers = {
       shouldShowWidget: shouldShowWidget,
+      shouldShowAnyWidget: shouldShowAnyWidget,
       isCloseMessage: isCloseMessage,
       buildEmbedSrc: buildEmbedSrc,
       CLOSE_TYPE: CLOSE_TYPE
@@ -69,13 +76,13 @@
     panel.className = 'lw-panel';
     panel.id = 'legal-widget-panel';
     panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-label', 'Trợ lý tra cứu văn bản pháp luật');
+    panel.setAttribute('aria-label', 'Trợ lý tra cứu pháp lý và tiêu chuẩn');
 
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'lw-btn';
-    btn.textContent = 'Pháp luật';
-    btn.setAttribute('aria-label', 'Mở trợ lý tra cứu văn bản pháp luật');
+    btn.textContent = 'Tra cứu';
+    btn.setAttribute('aria-label', 'Mở trợ lý tra cứu pháp lý và tiêu chuẩn');
     btn.setAttribute('aria-expanded', 'false');
     btn.setAttribute('aria-controls', 'legal-widget-panel');
 
@@ -90,7 +97,7 @@
       if (iframe) return iframe;
       iframe = document.createElement('iframe');
       iframe.src = buildEmbedSrc();
-      iframe.title = 'Trợ lý tra cứu văn bản pháp luật';
+      iframe.title = 'Trợ lý tra cứu pháp lý và tiêu chuẩn';
       iframe.setAttribute('loading', 'lazy');
       panel.appendChild(iframe);
       return iframe;
@@ -100,7 +107,7 @@
       open = next;
       storeOpen(open);
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      btn.setAttribute('aria-label', open ? 'Đóng trợ lý tra cứu văn bản pháp luật' : 'Mở trợ lý tra cứu văn bản pháp luật');
+      btn.setAttribute('aria-label', open ? 'Đóng trợ lý tra cứu pháp lý và tiêu chuẩn' : 'Mở trợ lý tra cứu pháp lý và tiêu chuẩn');
       if (open) {
         ensureIframe();
         panel.classList.add('open');
@@ -126,8 +133,11 @@
     if (storedOpen()) setOpen(true, false);
   }
 
-  fetch(CONFIG_URL, { headers: { Accept: 'application/json' } })
-    .then(function (res) { return res.ok ? res.json() : null; })
-    .then(function (config) { if (shouldShowWidget(config)) init(); })
-    .catch(function () { /* elib down / flag off: widget stays hidden */ });
+  Promise.all(CONFIG_URLS.map(function (url) {
+    return fetch(url, { headers: { Accept: 'application/json' } })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .catch(function () { return null; });
+  }))
+    .then(function (configs) { if (shouldShowAnyWidget(configs)) init(); })
+    .catch(function () { /* elib down / flags off: widget stays hidden */ });
 })();

@@ -1,19 +1,27 @@
-/* Legal chat embed page logic (L3.4 Phase B).
- * Talks only to same-origin /api/elib/legal/* (Reverse_proxy -> elib).
+/* Legal + standards chat embed page logic (L3.4 Phase B + Stage D).
+ * Talks only to same-origin /api/elib/legal/* and
+ * /api/elib/standards/* (Reverse_proxy -> elib). One page, two modes
+ * (tabs "Pháp lý | Tiêu chuẩn"); legal behavior is unchanged.
  * Every question is independent: history is kept for DISPLAY in
- * sessionStorage (max 20 turns) and is never sent to the backend.
+ * sessionStorage (max 20 turns per mode) and is never sent to the backend.
  * All server/user text is rendered via textContent or escapeHtml —
  * never raw innerHTML. */
 (function () {
   'use strict';
 
-  var STORAGE_KEY = 'legal-chat-turns-v1';
+  var STORAGE_KEYS = { legal: 'legal-chat-turns-v1', standards: 'standards-chat-turns-v1' };
+  var MODE_STORAGE_KEY = 'legal-chat-mode-v1';
   var MAX_TURNS = 20;
   var SUGGESTED_QUESTIONS = [
     'Điều kiện cấp giấy phép xây dựng là gì?',
     'Thủ tục cấp giấy phép xây dựng gồm những bước nào?',
     'Thời hạn thẩm định thiết kế xây dựng được quy định thế nào?',
     'Trách nhiệm của chủ đầu tư trong quản lý dự án đầu tư xây dựng là gì?'
+  ];
+  var STANDARDS_SUGGESTED_QUESTIONS = [
+    'Phạm vi áp dụng của TCVN 14575:2025 là gì?',
+    'TCVN 14575:2025 gồm những nội dung chính nào?',
+    'TCVN 14575:2025 áp dụng cho những đối tượng nào?'
   ];
 
   var ESCAPE_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -96,6 +104,44 @@
     return base ? base + ' ' + docSuffix : docSuffix;
   }
 
+  function isStandardsAllowed(config) {
+    return Boolean(config && config.enabled === true && config.allowed === true);
+  }
+
+  function standardsGateMessage(config) {
+    if (isStandardsAllowed(config)) return null;
+    if (!config || config.enabled !== true) {
+      return 'Chế độ tra cứu Tiêu chuẩn hiện chưa được bật. Bạn vẫn có thể dùng chế độ Pháp lý.';
+    }
+    return 'Tài khoản của bạn chưa được cấp quyền dùng chế độ tra cứu Tiêu chuẩn. Vui lòng đăng nhập lại trên Smart.Rail hoặc liên hệ quản trị viên.';
+  }
+
+  function formatStandardsCitationTitle(c) {
+    c = c || {};
+    var code = String(c.standard_code || '').trim();
+    var year = c.year == null ? '' : String(c.year).trim();
+    var head = code && year && code.slice(-(year.length + 1)) !== ':' + year ? code + ':' + year : code;
+    var parts = [];
+    if (head) parts.push(head);
+    var clause = String(c.section_clause || '').trim();
+    var heading = String(c.heading_path || '').trim();
+    if (clause) parts.push(clause);
+    if (heading && heading !== clause) parts.push(heading);
+    var start = c.pdf_page_start == null ? '' : String(c.pdf_page_start).trim();
+    var end = c.pdf_page_end == null ? '' : String(c.pdf_page_end).trim();
+    if (start && end && end !== start) parts.push('trang PDF ' + start + '–' + end);
+    else if (start) parts.push('trang PDF ' + start);
+    else if (end) parts.push('trang PDF ' + end);
+    return parts.join(' – ');
+  }
+
+  function lifecycleWarning(status) {
+    var v = String(status == null ? '' : status).trim().toLowerCase();
+    if (v === 'superseded') return 'Lưu ý: tiêu chuẩn được trích dẫn đã bị thay thế (Superseded) — cần đối chiếu bản hiện hành trước khi áp dụng.';
+    if (v === 'withdrawn') return 'Lưu ý: tiêu chuẩn được trích dẫn đã bị thu hồi/hủy bỏ (Withdrawn) — không nên áp dụng.';
+    return null;
+  }
+
   function trimTurns(turns) {
     var arr = Array.isArray(turns) ? turns : [];
     return arr.length > MAX_TURNS ? arr.slice(arr.length - MAX_TURNS) : arr;
@@ -110,7 +156,7 @@
   }
 
   function errorMessageFor(status, code) {
-    if (status === 429 && code === 'LEGAL_DAILY_LIMIT') {
+    if (status === 429 && (code === 'LEGAL_DAILY_LIMIT' || code === 'STANDARDS_DAILY_LIMIT')) {
       return 'Bạn đã dùng hết số lượt hỏi trong hôm nay. Vui lòng quay lại vào ngày mai hoặc liên hệ quản trị viên nếu cần thêm lượt.';
     }
     if (status === 429) {
@@ -135,6 +181,11 @@
       trimTurns: trimTurns,
       extractDocuments: extractDocuments,
       errorMessageFor: errorMessageFor,
+      isStandardsAllowed: isStandardsAllowed,
+      standardsGateMessage: standardsGateMessage,
+      formatStandardsCitationTitle: formatStandardsCitationTitle,
+      lifecycleWarning: lifecycleWarning,
+      STANDARDS_SUGGESTED_QUESTIONS: STANDARDS_SUGGESTED_QUESTIONS,
       MAX_TURNS: MAX_TURNS
     };
   }
@@ -153,8 +204,18 @@
   var scrollArea = document.getElementById('scroll-area');
   var docsListEl = document.getElementById('docs-list');
   var suggestBox = document.getElementById('suggest-box');
+  var tabLegal = document.getElementById('tab-legal');
+  var tabStandards = document.getElementById('tab-standards');
+  var standardsNote = document.getElementById('standards-note');
+  var headTitle = document.getElementById('head-title');
+  var disclaimerEl = document.getElementById('disclaimer');
+  var greetEl = document.getElementById('greet');
+  var docsBox = document.getElementById('docs-box');
+  var footNote = document.getElementById('foot-note');
   if (!form || !textarea || !turnsArea) return;
 
+  var mode = 'legal';
+  var standardsAllowed = false;
   var inFlight = false;
   var timerHandle = null;
 
@@ -164,9 +225,9 @@
     }
   });
 
-  function loadTurns() {
+  function loadTurns(forMode) {
     try {
-      var raw = sessionStorage.getItem(STORAGE_KEY);
+      var raw = sessionStorage.getItem(STORAGE_KEYS[forMode || mode]);
       var parsed = raw ? JSON.parse(raw) : [];
       return trimTurns(Array.isArray(parsed) ? parsed : []);
     } catch (e) {
@@ -174,9 +235,9 @@
     }
   }
 
-  function saveTurns(turns) {
+  function saveTurns(turns, forMode) {
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(trimTurns(turns)));
+      sessionStorage.setItem(STORAGE_KEYS[forMode || mode], JSON.stringify(trimTurns(turns)));
     } catch (e) { /* storage full/unavailable: display still works */ }
   }
 
@@ -272,7 +333,7 @@
         btn.className = 'clarify-btn';
         btn.textContent = doc.ten_ngan || doc.ten_van_ban || doc.so_hieu || 'Văn bản';
         btn.addEventListener('click', function () {
-          ask(buildClarificationFollowUpQuestion(question, doc));
+          ask(buildClarificationFollowUpQuestion(question, doc), 'legal');
         });
         list.appendChild(btn);
       });
@@ -282,6 +343,69 @@
     renderCitations(card, result && result.citations);
     turnsArea.appendChild(card);
     if (animate !== false) scrollToBottom();
+  }
+
+  function renderStandardsCitations(container, citations) {
+    if (!Array.isArray(citations) || citations.length === 0) return;
+    var section = document.createElement('div');
+    section.className = 'citations-section';
+    var h = document.createElement('h3');
+    h.textContent = 'Trích dẫn đối chiếu';
+    section.appendChild(h);
+    citations.forEach(function (cit) {
+      cit = cit || {};
+      var card = document.createElement('div');
+      card.className = 'citation-card';
+      var title = document.createElement('div');
+      title.className = 'citation-title';
+      title.textContent = formatStandardsCitationTitle(cit);
+      card.appendChild(title);
+      var warn = lifecycleWarning(cit.lifecycle_status);
+      if (warn) {
+        var w = document.createElement('div');
+        w.className = 'citation-lifecycle';
+        w.textContent = warn;
+        card.appendChild(w);
+      }
+      if (cit.quote) {
+        var details = document.createElement('details');
+        var summary = document.createElement('summary');
+        summary.textContent = 'Xem nguyên văn';
+        var bq = document.createElement('blockquote');
+        bq.className = 'citation-quote';
+        bq.textContent = cit.quote;
+        details.appendChild(summary);
+        details.appendChild(bq);
+        card.appendChild(details);
+      }
+      section.appendChild(card);
+    });
+    container.appendChild(section);
+  }
+
+  function renderStandardsTurn(question, result, animate) {
+    var card = document.createElement('section');
+    card.className = 'turn';
+    var echo = document.createElement('p');
+    echo.className = 'question-echo';
+    echo.textContent = 'Câu hỏi: ' + question;
+    card.appendChild(echo);
+    var badge = document.createElement('span');
+    badge.className = 'status-badge badge-answered';
+    badge.textContent = 'Đã trả lời';
+    card.appendChild(badge);
+    var body = document.createElement('div');
+    body.className = 'answer-body';
+    body.innerHTML = renderSafeAnswerHtml(result && result.answer ? result.answer : '');
+    card.appendChild(body);
+    renderStandardsCitations(card, result && result.citations);
+    turnsArea.appendChild(card);
+    if (animate !== false) scrollToBottom();
+  }
+
+  function renderTurnForMode(forMode, question, result, animate) {
+    if (forMode === 'standards') renderStandardsTurn(question, result, animate);
+    else renderTurn(question, result, animate);
   }
 
   function renderErrorTurn(question, message) {
@@ -310,10 +434,11 @@
     if (busy) {
       var started = Date.now();
       loadingBox.classList.add('active');
-      loadingText.textContent = 'Đang tra cứu và đối chiếu văn bản... (có thể mất 3–20 giây)';
+      var loadingLabel = mode === 'standards' ? 'Đang tra cứu và đối chiếu tiêu chuẩn...' : 'Đang tra cứu và đối chiếu văn bản...';
+      loadingText.textContent = loadingLabel + ' (có thể mất 3–20 giây)';
       timerHandle = setInterval(function () {
         var sec = Math.floor((Date.now() - started) / 1000);
-        loadingText.textContent = 'Đang tra cứu và đối chiếu văn bản... (' + sec + ' giây — có thể mất 3–20 giây)';
+        loadingText.textContent = loadingLabel + ' (' + sec + ' giây — có thể mất 3–20 giây)';
       }, 1000);
       scrollToBottom();
     } else {
@@ -325,12 +450,14 @@
     }
   }
 
-  async function ask(question) {
+  async function ask(question, forMode) {
+    var askMode = forMode || mode;
     var q = String(question || '').trim();
     if (!q || inFlight) return;
+    if (askMode === 'standards' && !standardsAllowed) return;
     setBusy(true);
     try {
-      var res = await fetch('/api/elib/legal/chat', {
+      var res = await fetch(askMode === 'standards' ? '/api/elib/standards/chat' : '/api/elib/legal/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question: q })
@@ -341,8 +468,8 @@
         renderErrorTurn(q, errorMessageFor(res.status, code));
         return;
       }
-      renderTurn(q, data, true);
-      var turns = loadTurns();
+      renderTurnForMode(askMode, q, data, true);
+      var turns = loadTurns(askMode);
       turns.push({
         q: q,
         result: {
@@ -353,7 +480,7 @@
           clarificationDocs: Array.isArray(data.clarificationDocs) ? data.clarificationDocs : undefined
         }
       });
-      saveTurns(turns);
+      saveTurns(turns, askMode);
     } catch (e) {
       renderErrorTurn(q, 'Không kết nối được tới máy chủ. Vui lòng thử lại sau.');
     } finally {
@@ -375,17 +502,77 @@
   });
 
   clearBtn.addEventListener('click', function () {
-    try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+    try { sessionStorage.removeItem(STORAGE_KEYS[mode]); } catch (e) { /* ignore */ }
     turnsArea.innerHTML = '';
   });
 
-  SUGGESTED_QUESTIONS.forEach(function (q) {
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.textContent = q;
-    btn.addEventListener('click', function () { ask(q); });
-    suggestBox.appendChild(btn);
-  });
+  function renderSuggest() {
+    suggestBox.innerHTML = '';
+    var questions = mode === 'standards' ? STANDARDS_SUGGESTED_QUESTIONS : SUGGESTED_QUESTIONS;
+    questions.forEach(function (q) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = q;
+      btn.addEventListener('click', function () { ask(q); });
+      suggestBox.appendChild(btn);
+    });
+  }
+
+  function renderHistory() {
+    turnsArea.innerHTML = '';
+    loadTurns(mode).forEach(function (t) {
+      if (t && t.q && t.result) renderTurnForMode(mode, t.q, t.result, false);
+    });
+  }
+
+  function setMode(next, persist) {
+    if (next === 'standards' && !standardsAllowed) next = 'legal';
+    mode = next === 'standards' ? 'standards' : 'legal';
+    if (persist !== false) { try { sessionStorage.setItem(MODE_STORAGE_KEY, mode); } catch (e) { /* ignore */ } }
+    if (tabLegal) tabLegal.setAttribute('aria-selected', mode === 'legal' ? 'true' : 'false');
+    if (tabStandards) tabStandards.setAttribute('aria-selected', mode === 'standards' ? 'true' : 'false');
+    var isStd = mode === 'standards';
+    if (headTitle) headTitle.textContent = isStd ? 'Trợ lý tra cứu tiêu chuẩn' : 'Trợ lý tra cứu văn bản pháp luật';
+    if (disclaimerEl) disclaimerEl.textContent = isStd
+      ? 'Công cụ tra cứu, cần đối chiếu tiêu chuẩn gốc trước khi áp dụng.'
+      : 'Công cụ tra cứu, cần đối chiếu văn bản gốc trước khi áp dụng.';
+    if (greetEl) greetEl.textContent = isStd
+      ? 'Xin chào! Bạn có thể hỏi về các tiêu chuẩn hiện có trong kho. Mỗi câu trả lời đều kèm trích dẫn nguyên văn để đối chiếu.'
+      : 'Xin chào! Bạn có thể hỏi về các văn bản pháp luật hiện có trong kho. Mỗi câu trả lời đều kèm trích dẫn nguyên văn để đối chiếu.';
+    if (docsBox) docsBox.style.display = isStd ? 'none' : '';
+    if (footNote) footNote.textContent = isStd
+      ? 'Mỗi câu hỏi được xử lý độc lập: hãy nêu rõ mã hiệu tiêu chuẩn'
+      : 'Mỗi câu hỏi được xử lý độc lập: hãy nêu rõ tên văn bản hoặc Điều';
+    textarea.placeholder = isStd
+      ? 'Ví dụ: Phạm vi áp dụng của TCVN 14575:2025 là gì?'
+      : 'Ví dụ: Điều 30 Nghị định 67/2026 quy định gì?';
+    textarea.setAttribute('aria-label', isStd ? 'Câu hỏi tra cứu tiêu chuẩn' : 'Câu hỏi tra cứu pháp luật');
+    renderSuggest();
+    renderHistory();
+    scrollToBottom();
+  }
+
+  if (tabLegal) tabLegal.addEventListener('click', function () { setMode('legal'); });
+  if (tabStandards) tabStandards.addEventListener('click', function () { setMode('standards'); });
+
+  async function loadStandardsConfig() {
+    var config = null;
+    try {
+      var res = await fetch('/api/elib/standards/widget-config', { headers: { Accept: 'application/json' } });
+      if (res.ok) config = await res.json().catch(function () { return null; });
+    } catch (e) { config = null; }
+    standardsAllowed = isStandardsAllowed(config);
+    if (tabStandards) tabStandards.disabled = !standardsAllowed;
+    var gateMsg = standardsGateMessage(config);
+    if (standardsNote) {
+      standardsNote.textContent = gateMsg || '';
+      standardsNote.hidden = !gateMsg;
+    }
+    var stored = null;
+    try { stored = sessionStorage.getItem(MODE_STORAGE_KEY); } catch (e) { stored = null; }
+    if (standardsAllowed && stored === 'standards' && mode !== 'standards') setMode('standards');
+    else if (!standardsAllowed && mode === 'standards') setMode('legal');
+  }
 
   async function loadDocuments() {
     try {
@@ -418,9 +605,9 @@
     }
   }
 
+  if (tabStandards) tabStandards.disabled = true; // until widget-config confirms
   loadDocuments();
-  loadTurns().forEach(function (t) {
-    if (t && t.q && t.result) renderTurn(t.q, t.result, false);
-  });
+  setMode('legal', false); // keep stored mode until standards gate resolves
+  loadStandardsConfig();
   scrollToBottom();
 })();
