@@ -78,6 +78,8 @@ const ELIB_PROXY_BODY_LIMIT = 220 * 1024 * 1024;
  *   GET  /api/legal/widget-config     (legal chat widget gate, L3.4 Phase B)
  *   GET  /api/legal/documents         (legal doc list so_hieu+ten_ngan, L3.4)
  *   POST /api/legal/chat              (legal RAG chat, L3.4; auth + limits in elib)
+ *   GET  /api/standards/widget-config (standards chat widget gate, Stage D)
+ *   POST /api/standards/chat          (standards RAG chat, Stage D; auth + limits in elib)
  * Anything else (including elib's /internal/*, which is never under
  * /api/ and must stay unreachable from browsers) is refused here
  * instead of being forwarded.
@@ -124,6 +126,11 @@ const ELIB_ALLOWLIST_ADMIN_FILE_TOC_ACTION = /^admin\/files\/[^/]+\/toc\/(promot
  *  chat is POST-only. Auth, daily limit and rate limit stay in elib. */
 const ELIB_ALLOWLIST_LEGAL_GET = new Set(['legal/widget-config', 'legal/documents']);
 const ELIB_ALLOWLIST_LEGAL_POST = new Set(['legal/chat']);
+/** Standards chat widget (Stage D): config is read-only GET; chat is
+ *  POST-only. Auth, daily limit and rate limit stay in elib. Exact
+ *  paths only — these never widen standards/:code/files above. */
+const ELIB_ALLOWLIST_STANDARDS_GET = new Set(['standards/widget-config']);
+const ELIB_ALLOWLIST_STANDARDS_POST = new Set(['standards/chat']);
 
 /**
  * Path-traversal guard for the wildcard segment. Checks both the raw
@@ -194,6 +201,13 @@ function isAllowlisted(wildcard: string, method: string): boolean {
     return method === 'GET' || method === 'HEAD';
   }
   if (ELIB_ALLOWLIST_LEGAL_POST.has(wildcard)) {
+    return method === 'POST';
+  }
+  // Stage D standards widget: exact method+path pairs only.
+  if (ELIB_ALLOWLIST_STANDARDS_GET.has(wildcard)) {
+    return method === 'GET' || method === 'HEAD';
+  }
+  if (ELIB_ALLOWLIST_STANDARDS_POST.has(wildcard)) {
     return method === 'POST';
   }
   return ELIB_ALLOWLIST_EXACT.has(wildcard) || ELIB_ALLOWLIST_DOWNLOAD.test(wildcard);

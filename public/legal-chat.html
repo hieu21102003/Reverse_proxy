@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trợ lý tra cứu văn bản pháp luật</title>
+<title>Trợ lý tra cứu pháp lý và tiêu chuẩn</title>
 <style>
   :root{
     --bg:#f4f6f5; --surface:#ffffff; --border:#dde5e0;
@@ -22,6 +22,15 @@
   .head h1{font-size:15px;margin:0;font-weight:650}
   .close-btn{background:transparent;border:0;color:#fff;font-size:20px;line-height:1;padding:4px 8px;cursor:pointer;border-radius:6px}
   .close-btn:hover{background:rgba(255,255,255,.15)}
+  .mode-tabs{display:flex;gap:0;background:var(--primary);padding:0 14px 10px;flex:0 0 auto}
+  .mode-tabs button{flex:1;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);padding:7px 10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .mode-tabs button:first-child{border-radius:8px 0 0 8px}
+  .mode-tabs button:last-child{border-radius:0 8px 8px 0;border-left:0}
+  .mode-tabs button[aria-selected="true"]{background:#fff;color:var(--primary)}
+  .mode-tabs button:disabled{opacity:.45;cursor:not-allowed}
+  .standards-note{background:var(--warn-bg);border-bottom:1px solid var(--warn-border);color:var(--warn-text);padding:8px 14px;font-size:12.5px;flex:0 0 auto}
+  .standards-note[hidden]{display:none}
+  .citation-lifecycle{margin-top:6px;background:var(--warn-bg);border:1px solid var(--warn-border);color:var(--warn-text);border-radius:6px;padding:6px 9px;font-size:12.5px;font-weight:600}
   .disclaimer{background:#e9f1ed;border-bottom:1px solid #c6dcd1;color:#143b2d;padding:8px 14px;font-size:12.5px;font-weight:600;flex:0 0 auto}
   .scroll{flex:1 1 auto;overflow-y:auto;padding:12px 14px}
   .greet{font-size:13.5px;margin:0 0 10px}
@@ -73,16 +82,22 @@
 </head>
 <body>
   <header class="head">
-    <h1>Trợ lý tra cứu văn bản pháp luật</h1>
+    <h1 id="head-title">Trợ lý tra cứu văn bản pháp luật</h1>
     <button id="close-btn" class="close-btn" type="button" aria-label="Đóng trợ lý tra cứu">&times;</button>
   </header>
 
-  <div class="disclaimer" role="note">Công cụ tra cứu, cần đối chiếu văn bản gốc trước khi áp dụng.</div>
+  <div class="mode-tabs" role="tablist" aria-label="Chế độ tra cứu">
+    <button id="tab-legal" type="button" role="tab" aria-selected="true">Pháp lý</button>
+    <button id="tab-standards" type="button" role="tab" aria-selected="false">Tiêu chuẩn</button>
+  </div>
+  <div id="standards-note" class="standards-note" role="note" hidden></div>
+
+  <div class="disclaimer" id="disclaimer" role="note">Công cụ tra cứu, cần đối chiếu văn bản gốc trước khi áp dụng.</div>
 
   <div class="scroll" id="scroll-area">
-    <p class="greet">Xin chào! Bạn có thể hỏi về các văn bản pháp luật hiện có trong kho. Mỗi câu trả lời đều kèm trích dẫn nguyên văn để đối chiếu.</p>
+    <p class="greet" id="greet">Xin chào! Bạn có thể hỏi về các văn bản pháp luật hiện có trong kho. Mỗi câu trả lời đều kèm trích dẫn nguyên văn để đối chiếu.</p>
 
-    <section class="docs-box" aria-label="Danh sách văn bản hiện có">
+    <section class="docs-box" id="docs-box" aria-label="Danh sách văn bản hiện có">
       <h2>Văn bản hiện có</h2>
       <div id="docs-list"><p class="docs-empty">Đang tải danh sách văn bản...</p></div>
     </section>
@@ -97,7 +112,7 @@
   </div>
 
   <footer class="foot">
-    <p class="note">Mỗi câu hỏi được xử lý độc lập: hãy nêu rõ tên văn bản hoặc Điều</p>
+    <p class="note" id="foot-note">Mỗi câu hỏi được xử lý độc lập: hãy nêu rõ tên văn bản hoặc Điều</p>
     <form id="chat-form">
       <textarea id="question" maxlength="2000" placeholder="Ví dụ: Điều 30 Nghị định 67/2026 quy định gì?" required aria-label="Câu hỏi tra cứu pháp luật"></textarea>
       <div class="foot-row">

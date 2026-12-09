@@ -180,10 +180,12 @@ export async function createApp(
     return reply.send(await readFile(new URL('../public/playground.js', import.meta.url)));
   });
 
-  // Legal chat widget (L3.4 Phase B): floating button script + embed page.
-  // The widget script is inert until elib's /api/legal/widget-config says
-  // the current user may use it; the embed page itself holds no data —
-  // every API call goes through /api/elib/legal/* with the session cookie.
+  // Legal + standards chat widget (L3.4 Phase B + Stage D): one floating
+  // button script + embed page with Pháp lý | Tiêu chuẩn tabs. The widget
+  // script is inert until elib's legal or standards widget-config says
+  // the current user may use that mode; the embed page itself holds no
+  // data — every API call goes through /api/elib/{legal,standards}/*
+  // with the session cookie.
   app.get('/legal-widget.js', async (_request, reply) => {
     reply.type('text/javascript; charset=utf-8').header('Cache-Control', 'no-cache');
     return reply.send(await readFile(new URL('../public/legal-widget.js', import.meta.url)));
