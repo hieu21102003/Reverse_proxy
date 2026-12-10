@@ -414,8 +414,8 @@ describe('PDF in-document search UI & TextLayer controls (S2)', () => {
     ]) {
       expect(indexHtml, id).toContain(`id="${id}"`);
     }
-    expect(indexHtml).toContain('playground.css?v=19');
-    expect(indexHtml).toContain('playground.js?v=19');
+    expect(indexHtml).toContain('playground.css?v=20');
+    expect(indexHtml).toContain('playground.js?v=20');
 
     expect(playgroundCss).toContain('.viewer-text-layer');
     expect(playgroundCss).toContain('.viewer-text-layer.is-selectable');

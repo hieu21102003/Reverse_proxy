@@ -37,8 +37,9 @@ describe('Smart.Rail Digital Library static assets', () => {
       expect(page.body).toContain('Thông tin khác');
       // VI/EN toggle + elib login via Documents view (screen 07 via elib backend)
       expect(page.body).toContain('lang-vi');
-      expect(page.body).toContain('Đăng nhập tại mục Tài liệu');
+      expect(page.body).not.toContain('Đăng nhập tại mục Tài liệu');
       expect(page.body).toContain('header-login-btn');
+      expect(page.body).toContain('header-register-btn');
       // Documents / elib integration (upload via /api/elib/* proxy)
       expect(page.body).toContain('data-view="documents"');
       expect(page.body).toContain('id="view-documents"');
@@ -66,8 +67,8 @@ describe('Smart.Rail Digital Library static assets', () => {
       expect(page.body).toContain('elib-dropzone');
       expect(page.body).toContain('nav-library-count');
       expect(page.body).toContain('hero-chips');
-      expect(page.body).toContain('playground.css?v=19');
-      expect(page.body).toContain('playground.js?v=19');
+      expect(page.body).toContain('playground.css?v=20');
+      expect(page.body).toContain('playground.js?v=20');
       // No fake mockup numbers may leak into the UI
       expect(page.body).not.toContain('12,480');
       expect(page.body).not.toContain('2.5 MB');
