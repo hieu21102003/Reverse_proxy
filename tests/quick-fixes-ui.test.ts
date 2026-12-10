@@ -121,8 +121,8 @@ describe('debug UI ẩn mặc định, chỉ admin đang hoạt động mới th
     expect(inspector).not.toContain('box.hidden = false');
   });
 
-  it('cache-bust asset playground lên ?v=20', () => {
-    expect(indexHtml).toContain('playground.css?v=20');
-    expect(indexHtml).toContain('playground.js?v=20');
+  it('cache-bust asset playground lên ?v=21', () => {
+    expect(indexHtml).toContain('playground.css?v=21');
+    expect(indexHtml).toContain('playground.js?v=21');
   });
 });
