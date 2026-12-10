@@ -3264,7 +3264,7 @@
 
     const I18N = {
       vi: {
-        navHome: 'Trang chủ', navSearch: 'Tìm kiếm', navCategories: 'Danh mục', navDocuments: 'Tài liệu', navLibrary: 'Thư viện cá nhân',
+        navHome: 'Trang chủ', navSearch: 'Tìm kiếm', navCategories: 'Danh mục', navDocuments: 'Tài liệu', navLibrary: 'Thư viện cá nhân', navAdmin: 'Quản trị',
         login: 'Đăng nhập', register: 'Đăng ký',
         heroTitle: 'Thư viện tri thức Đường sắt & TOD', heroSubtitle: 'Khám phá, tra cứu và khai thác nguồn tài liệu chuyên ngành.',
         heroSearchLabel: 'Tìm kiếm tài liệu', heroPlaceholder: 'Tìm kiếm tài liệu, tiêu chuẩn, dự án...', search: 'Tìm kiếm',
@@ -3569,7 +3569,7 @@
         activeFilters: '{n} bộ lọc'
       },
       en: {
-        navHome: 'Home', navSearch: 'Search', navCategories: 'Categories', navDocuments: 'Documents', navLibrary: 'My Library',
+        navHome: 'Home', navSearch: 'Search', navCategories: 'Categories', navDocuments: 'Documents', navLibrary: 'My Library', navAdmin: 'Admin',
         login: 'Sign in', register: 'Register',
         heroTitle: 'Railway & TOD Knowledge Library', heroSubtitle: 'Discover, search and use specialist documents.',
         heroSearchLabel: 'Search documents', heroPlaceholder: 'Search documents, standards, projects...', search: 'Search',
@@ -4065,6 +4065,23 @@
       return badge;
     }
 
+    // ---- admin dropdown (Quản trị) ----
+    function closeAdminDropdown() {
+      const panel = $('#nav-admin-panel');
+      if (panel) panel.hidden = true;
+      $('#nav-admin-toggle')?.setAttribute('aria-expanded', 'false');
+    }
+
+    function positionAdminDropdown() {
+      const toggle = $('#nav-admin-toggle');
+      const panel = $('#nav-admin-panel');
+      if (!toggle || !panel || panel.hidden) return;
+      if (window.innerWidth <= 960) { panel.style.top = ''; panel.style.left = ''; return; }
+      const rect = toggle.getBoundingClientRect();
+      panel.style.top = `${rect.bottom + 6}px`;
+      panel.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - panel.offsetWidth - 8))}px`;
+    }
+
     // ---- view switching + URL state ----
     function showView(name, push = true) {
       $$('.view-panel').forEach(panel => {
@@ -4073,6 +4090,8 @@
         panel.classList.toggle('is-visible', visible);
       });
       $$('.nav-item').forEach(button => button.classList.toggle('is-active', button.dataset.view === name));
+      $('#nav-admin-toggle')?.classList.toggle('is-active', name === 'admin-users' || name === 'admin-tocs');
+      closeAdminDropdown();
       $('#main-nav').classList.remove('is-open');
       $('#mobile-menu')?.setAttribute('aria-expanded', 'false');
       if (name === 'library') renderLibrary();
@@ -6561,6 +6580,9 @@
       userInfo.hidden = !loggedIn;
       if (loggedIn) userInfo.textContent = t('headerSignedInAs', { email: elibUser.email || '', role: elibUser.role || '' });
       uploadBtn.hidden = !(loggedIn && (elibUser.role === 'editor' || elibUser.role === 'admin'));
+      const adminDropdown = $('#nav-admin-dropdown');
+      if (adminDropdown) adminDropdown.hidden = !(loggedIn && isAdminUser(elibUser));
+      if (!loggedIn || !isAdminUser(elibUser)) closeAdminDropdown();
       const adminNav = $('#nav-admin-users');
       if (adminNav) adminNav.hidden = !(loggedIn && isAdminUser(elibUser));
       const adminTocNav = $('#nav-admin-tocs');
@@ -7094,7 +7116,21 @@
         syncViewerTextLayerScales();
       }
     });
-    $$('.nav-item').forEach(button => button.addEventListener('click', () => showView(button.dataset.view)));
+    $$('.nav-item[data-view]').forEach(button => button.addEventListener('click', () => showView(button.dataset.view)));
+    $('#nav-admin-toggle')?.addEventListener('click', event => {
+      event.stopPropagation();
+      const panel = $('#nav-admin-panel');
+      const open = panel.hidden;
+      panel.hidden = !open;
+      $('#nav-admin-toggle').setAttribute('aria-expanded', String(open));
+      if (open) positionAdminDropdown();
+    });
+    document.addEventListener('click', event => {
+      const dropdown = $('#nav-admin-dropdown');
+      if (dropdown && !dropdown.contains(event.target)) closeAdminDropdown();
+    });
+    window.addEventListener('resize', positionAdminDropdown);
+    window.addEventListener('scroll', () => { if (window.innerWidth > 960) closeAdminDropdown(); }, { passive: true });
     $$('[data-goto-view]').forEach(button => button.addEventListener('click', () => showView(button.dataset.gotoView)));
     $('#mobile-menu').addEventListener('click', () => {
       const nav = $('#main-nav');
@@ -7272,6 +7308,8 @@
       if (event.key === 'Escape') {
         const modal = $('#preview-modal');
         if (modal && !modal.hidden) { modal.hidden = true; return; }
+        const adminPanel = $('#nav-admin-panel');
+        if (adminPanel && !adminPanel.hidden) { closeAdminDropdown(); return; }
         const nav = $('#main-nav');
         if (nav && nav.classList.contains('is-open')) {
           nav.classList.remove('is-open');
@@ -8008,6 +8046,8 @@
       if (!badge) return;
       badge.hidden = !(count > 0);
       badge.textContent = String(count || 0);
+      const toggleBadge = $('#nav-admin-pending-count');
+      if (toggleBadge) { toggleBadge.hidden = !(count > 0); toggleBadge.textContent = String(count || 0); }
       const sectionCount = $('#admin-pending-count');
       if (sectionCount) sectionCount.textContent = String(count || 0);
     }

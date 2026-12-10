@@ -9,54 +9,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/playground.css?v=20">
-    <script src="/playground.js?v=20" defer></script>
+    <link rel="stylesheet" href="/playground.css?v=21">
+    <script src="/playground.js?v=21" defer></script>
     <script src="/legal-widget.js" defer></script>
   </head>
   <body>
     <header class="site-header">
-      <div class="header-inner">
+      <div class="header-inner header-top-inner">
         <a class="brand" href="/" aria-label="Smart.Rail Digital Library">
           <span class="brand-logo" aria-hidden="true">
             <svg viewBox="0 0 48 32" role="img" focusable="false"><path d="M4 24c8-12 18-18 30-19l-2 4C21 11 13 16 8 25z" fill="#0b4f3a"/><path d="M10 27c7-8 15-12 26-13l-1 3C25 18 18 21 13 28z" fill="#c2410c"/><path d="M26 10h16l-2 3H25zM25 16h17l-2 3H24zM24 22h18l-2 3H23z" fill="#c2410c"/></svg>
           </span>
           <span class="brand-text"><strong>Smart<span class="brand-dot">.</span>Rail</strong><small>DIGITAL LIBRARY</small></span>
         </a>
-        <button class="mobile-menu" id="mobile-menu" type="button" aria-label="Mở menu" aria-expanded="false">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-        </button>
-        <nav class="main-nav" id="main-nav" aria-label="Điều hướng chính">
-          <button class="nav-item is-active" data-view="home" type="button">
-            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
-            <span data-i18n="navHome">Trang chủ</span>
-          </button>
-          <button class="nav-item" data-view="search" type="button">
-            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <span data-i18n="navSearch">Tìm kiếm</span>
-          </button>
-          <button class="nav-item" data-view="categories" type="button">
-            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-            <span data-i18n="navCategories">Danh mục</span>
-          </button>
-          <button class="nav-item" data-view="documents" type="button">
-            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
-            <span data-i18n="navDocuments">Tài liệu</span>
-          </button>
-          <button class="nav-item" data-view="admin-users" id="nav-admin-users" type="button" hidden>
-            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            <span data-i18n="navAdminUsers">Quản trị người dùng</span>
-            <span class="nav-badge" id="nav-pending-count" hidden></span>
-          </button>
-          <button class="nav-item" data-view="admin-tocs" id="nav-admin-tocs" type="button" hidden>
-            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-            <span data-i18n="navAdminTocs">Quản trị mục lục</span>
-          </button>
-          <button class="nav-item" data-view="library" type="button">
-            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-            <span data-i18n="navLibrary">Thư viện cá nhân</span>
-            <span class="nav-badge" id="nav-library-count" hidden></span>
-          </button>
-        </nav>
         <div class="header-tools">
           <div class="lang-toggle" role="group" aria-label="Ngôn ngữ / Language">
             <button type="button" id="lang-vi" class="lang-btn is-active">VI</button>
@@ -83,6 +48,55 @@
         </div>
       </div>
     </header>
+    <div class="header-menu-row">
+      <div class="header-inner header-menu-inner">
+        <button class="mobile-menu" id="mobile-menu" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="main-nav">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        </button>
+        <nav class="main-nav" id="main-nav" aria-label="Điều hướng chính">
+          <button class="nav-item is-active" data-view="home" type="button">
+            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+            <span data-i18n="navHome">Trang chủ</span>
+          </button>
+          <button class="nav-item" data-view="search" type="button">
+            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span data-i18n="navSearch">Tìm kiếm</span>
+          </button>
+          <button class="nav-item" data-view="categories" type="button">
+            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span data-i18n="navCategories">Danh mục</span>
+          </button>
+          <button class="nav-item" data-view="documents" type="button">
+            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+            <span data-i18n="navDocuments">Tài liệu</span>
+          </button>
+          <div class="nav-dropdown" id="nav-admin-dropdown" hidden>
+            <button class="nav-item nav-dropdown-toggle" id="nav-admin-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="nav-admin-panel">
+              <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span data-i18n="navAdmin">Quản trị</span>
+              <span class="nav-badge" id="nav-admin-pending-count" hidden></span>
+              <svg class="nav-dropdown-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="nav-dropdown-panel" id="nav-admin-panel" hidden>
+            <button class="nav-item" data-view="admin-users" id="nav-admin-users" type="button" hidden>
+              <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span data-i18n="navAdminUsers">Quản trị người dùng</span>
+              <span class="nav-badge" id="nav-pending-count" hidden></span>
+            </button>
+            <button class="nav-item" data-view="admin-tocs" id="nav-admin-tocs" type="button" hidden>
+              <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              <span data-i18n="navAdminTocs">Quản trị mục lục</span>
+            </button>
+            </div>
+          </div>
+          <button class="nav-item" data-view="library" type="button">
+            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            <span data-i18n="navLibrary">Thư viện cá nhân</span>
+            <span class="nav-badge" id="nav-library-count" hidden></span>
+          </button>
+        </nav>
+      </div>
+    </div>
 
     <main class="main-area">
       <!-- 01 Library Home -->
