@@ -9,8 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/playground.css?v=19">
-    <script src="/playground.js?v=19" defer></script>
+    <link rel="stylesheet" href="/playground.css?v=22">
+    <script src="/playground.js?v=22" defer></script>
+    <script src="/legal-widget.js" defer></script>
   </head>
   <body>
     <div class="app-shell" id="app-shell">
@@ -81,18 +82,16 @@
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
               <span class="nav-label" data-i18n="login">Đăng nhập</span>
             </button>
+            <button class="register-btn" id="header-register-btn" type="button" title="Đăng ký">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+              <span class="nav-label" data-i18n="register">Đăng ký</span>
+            </button>
             <button class="logout-btn" id="header-logout-btn" type="button" title="Đăng xuất" hidden>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
               <span class="nav-label" data-i18n="elibLogout">Đăng xuất</span>
             </button>
           </div>
-          <div class="login-note-bar" id="header-login-note">
-            <span class="login-note-icon" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            </span>
-            <p class="login-note" data-i18n="loginNote">Đăng nhập tại mục Tài liệu để tải lên và quản lý tài liệu của thư viện.</p>
-          </div>
-          <button class="sidebar-login-lock" id="sidebar-login-lock" type="button" aria-label="Đăng nhập tại mục Tài liệu để tải lên và quản lý tài liệu của thư viện." title="Đăng nhập tại mục Tài liệu để tải lên và quản lý tài liệu của thư viện." data-tooltip="Đăng nhập tại mục Tài liệu để tải lên và quản lý tài liệu của thư viện.">
+          <button class="sidebar-login-lock" id="sidebar-login-lock" type="button" aria-label="Đăng nhập hoặc đăng ký để tải lên và quản lý tài liệu." title="Đăng nhập hoặc đăng ký để tải lên và quản lý tài liệu." data-tooltip="Đăng nhập hoặc đăng ký để tải lên và quản lý tài liệu.">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           </button>
         </div>
@@ -294,7 +293,7 @@
         </div>
 
         <div class="section-head"><span class="section-bar" aria-hidden="true"></span><h2 data-i18n="recentDocs">Tài liệu mới cập nhật</h2><button class="see-all" type="button" data-goto-file-search="1"><span data-i18n="seeAll">Xem tất cả</span> →</button></div>
-        <p class="section-note" data-i18n="recentNote">Danh sách dưới đây được tải trực tiếp từ API tìm kiếm và sắp xếp theo năm giảm dần.</p>
+        <p class="section-note" data-i18n="recentNote">Các file mới nhất được tải lên thư viện số (elib), mới nhất trước.</p>
         <div class="loading-skeleton home-recent-skeleton" id="home-recent-skeleton" hidden>
           <div class="skeleton-row"></div>
           <div class="skeleton-row"></div>
@@ -304,7 +303,7 @@
         <div class="state-box" id="home-recent-state" hidden></div>
 
         <div class="section-head"><span class="section-bar" aria-hidden="true"></span><h2 data-i18n="featuredCollections">Bộ sưu tập nổi bật</h2></div>
-        <p class="section-note" data-i18n="collectionsNote">Các bộ sưu tập là lối tắt tìm kiếm theo chủ đề; kết quả luôn được tra cứu trực tiếp từ API.</p>
+        <p class="section-note" data-i18n="collectionsNote">Các bộ sưu tập là lối tắt tìm kiếm theo chủ đề trong thư viện.</p>
         <div class="collection-grid">
           <button class="collection-card" type="button" data-collection-query="đường sắt">
             <span class="collection-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M6 16V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v10"/><path d="M6 12h12"/></svg></span>
@@ -584,7 +583,7 @@
               </section>
               <div class="response-tabs" role="tablist" aria-label="Chi tiết">
                 <button class="response-tab is-active" data-response-tab="detail-fields" type="button" role="tab"><span data-i18n="fieldsTab">Thông tin</span></button>
-                <button class="response-tab" data-response-tab="detail-raw" type="button" role="tab"><span data-i18n="rawJson">Raw JSON</span></button>
+                <button class="response-tab" data-response-tab="detail-raw" type="button" role="tab" hidden><span data-i18n="rawJson">Raw JSON</span></button>
               </div>
               <div class="response-pane is-active" id="detail-fields-pane">
                 <section class="detail-section" id="detail-general-section" hidden>
@@ -632,7 +631,7 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
               </button>
             </div>
-            <p class="detail-note" data-i18n="previewNote">Đây là bản tóm tắt metadata từ API. Hệ thống chưa có trình xem PDF trực tuyến; vui lòng mở tài liệu tại nguồn gốc.</p>
+            <p class="detail-note" data-i18n="previewNote">Đây là bản tóm tắt thông tin của tiêu chuẩn. Thư viện chưa có file PDF cho tiêu chuẩn này; vui lòng xem tại nguồn gốc hoặc liên hệ quản trị thư viện để được hỗ trợ.</p>
             <div id="preview-body"></div>
             <a class="button button-terracotta" id="preview-source-link" href="#" target="_blank" rel="noreferrer" hidden><span data-i18n="viewAtSource">Xem tại nguồn gốc</span></a>
           </div>

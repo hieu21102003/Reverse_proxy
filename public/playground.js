@@ -570,6 +570,19 @@
   }
 
   /**
+   * Công cụ debug (Raw JSON / HTTP / thời gian, endpoint chip) chỉ dành
+   * cho admin đang hoạt động; khách và người dùng thường không thấy.
+   */
+  function canSeeDebugTools(user) {
+    return Boolean(
+      user &&
+      typeof user === 'object' &&
+      user.role === 'admin' &&
+      user.status === 'active'
+    );
+  }
+
+  /**
    * Các role được phép gán cho một người dùng: editor chỉ dành cho
    * người nội bộ (user_type=internal) — khớp luật phía elib.
    */
@@ -3248,7 +3261,7 @@
   }
 
   const uiHelpers = { computeSidebarCollapsed, computeAdminNavVisibility };
-  const fileHelpers = { fileKindFromName, needsLoginForDoc, formatFileSize, elibDownloadPath, elibPreviewPath, elibViewPath, previewAffordance, previewErrorKey, downloadAffordance, viewerToolbar, downloadErrorKey, filenameFromDisposition, endOfPreviewKind, previewStateKey, parseDocDeepLink, docDeepLinkHash, canChangeVisibility, visibilityErrorKey, normalizeContact, passwordPairErrorKey, validateRegistration, registerErrorKey, loginErrorKey, changePasswordErrorKey, adminErrorKey, isAdminUser, roleOptionsForUser, canUploadStandardFile, standardFilesPath, standardFileState, headerPdfAction, buildStandardFileDoc, codeCheckWarningKey, standardUploadErrorKey, summaryMatchesCode, buildSummaryDetail, resolveSummaryFallback, adminStandardPath, canEditStandardMetadata, parseIcsInput, formatIcsInput, normalizeDateInput, buildManualPrefill, buildManualSavePayload, manualSaveErrorKey, TOC_POLL_INTERVAL_MS, TOC_POLL_MAX_RETRIES, elibTocPath, resolveTocViewState, shouldPollToc, tocFooterKeys, buildTocTree, normalizeTocSearchText, filterTocTree, findActiveTocNodeId, tocNodeClickAction, createTocListDom, ADMIN_TOC_MAX_NODES, ADMIN_TOC_MAX_TITLE_LENGTH, ADMIN_TOC_MAX_NOTE_LENGTH, ADMIN_TOC_DEFAULT_LIMIT, canManageAdminTocs, adminTocsListPath, adminFileTocPath, adminTocActionRequest, adminTocTotalPages, canReextractToc, adminTocPreviewPath, validateAdminTocNodes, adminTocMoveNode, adminTocInsertNode, adminTocRemoveNode, adminTocErrorKey, formatAdminTocError, PDF_SEARCH_MIN_QUERY_LENGTH, PDF_SEARCH_MAX_RESULTS, PDF_SEARCH_SNIPPET_MAX_LENGTH, PDF_SEARCH_BATCH_SIZE, PDF_SEARCH_NO_TEXT_PROBE_PAGES, extractPageText, normalizeSearchTextWithMap, normalizeSearchQuery, mapRawRangeToItemRanges, buildMatchSnippet, searchPageText, createPdfSearchEngine, VIEWER_TEXT_SELECTABLE, resolveViewerTextLayerBehavior, applyTextLayerSelectability, isViewerPreviewOnly, shouldInterceptViewerFindShortcut, formatSearchCounter, computeTextLayerScale, createSearchResultsDom, applyHighlightsToTextDivs, createPdfViewerSearchSession };
+  const fileHelpers = { fileKindFromName, needsLoginForDoc, formatFileSize, elibDownloadPath, elibPreviewPath, elibViewPath, previewAffordance, previewErrorKey, downloadAffordance, viewerToolbar, downloadErrorKey, filenameFromDisposition, endOfPreviewKind, previewStateKey, parseDocDeepLink, docDeepLinkHash, canChangeVisibility, visibilityErrorKey, normalizeContact, passwordPairErrorKey, validateRegistration, registerErrorKey, loginErrorKey, changePasswordErrorKey, adminErrorKey, isAdminUser, canSeeDebugTools, roleOptionsForUser, canUploadStandardFile, standardFilesPath, standardFileState, headerPdfAction, buildStandardFileDoc, codeCheckWarningKey, standardUploadErrorKey, summaryMatchesCode, buildSummaryDetail, resolveSummaryFallback, adminStandardPath, canEditStandardMetadata, parseIcsInput, formatIcsInput, normalizeDateInput, buildManualPrefill, buildManualSavePayload, manualSaveErrorKey, TOC_POLL_INTERVAL_MS, TOC_POLL_MAX_RETRIES, elibTocPath, resolveTocViewState, shouldPollToc, tocFooterKeys, buildTocTree, normalizeTocSearchText, filterTocTree, findActiveTocNodeId, tocNodeClickAction, createTocListDom, ADMIN_TOC_MAX_NODES, ADMIN_TOC_MAX_TITLE_LENGTH, ADMIN_TOC_MAX_NOTE_LENGTH, ADMIN_TOC_DEFAULT_LIMIT, canManageAdminTocs, adminTocsListPath, adminFileTocPath, adminTocActionRequest, adminTocTotalPages, canReextractToc, adminTocPreviewPath, validateAdminTocNodes, adminTocMoveNode, adminTocInsertNode, adminTocRemoveNode, adminTocErrorKey, formatAdminTocError, PDF_SEARCH_MIN_QUERY_LENGTH, PDF_SEARCH_MAX_RESULTS, PDF_SEARCH_SNIPPET_MAX_LENGTH, PDF_SEARCH_BATCH_SIZE, PDF_SEARCH_NO_TEXT_PROBE_PAGES, extractPageText, normalizeSearchTextWithMap, normalizeSearchQuery, mapRawRangeToItemRanges, buildMatchSnippet, searchPageText, createPdfSearchEngine, VIEWER_TEXT_SELECTABLE, resolveViewerTextLayerBehavior, applyTextLayerSelectability, isViewerPreviewOnly, shouldInterceptViewerFindShortcut, formatSearchCounter, computeTextLayerScale, createSearchResultsDom, applyHighlightsToTextDivs, createPdfViewerSearchSession };
 
   if (typeof document === 'undefined') {
     globalThis.__vsqiDetailModel = detailModel;
@@ -3272,13 +3285,14 @@
         navHome: 'Trang chủ', navSearch: 'Tìm kiếm', navCategories: 'Danh mục', navDocuments: 'Tài liệu', navLibrary: 'Thư viện cá nhân',
         navDetail: 'Chi tiết tiêu chuẩn', navGroupExplore: 'Khám phá', navGroupLibrary: 'Thư viện', navGroupAdmin: 'Quản trị',
         sidebarCollapse: 'Thu gọn thanh bên', sidebarExpand: 'Mở rộng thanh bên', sidebarClose: 'Đóng menu',
-        login: 'Đăng nhập', loginNote: 'Đăng nhập tại mục Tài liệu để tải lên và quản lý tài liệu của thư viện.',
+        sidebarGuestHint: 'Đăng nhập hoặc đăng ký để tải lên và quản lý tài liệu.',
+        login: 'Đăng nhập', register: 'Đăng ký',
         heroTitle: 'Thư viện tri thức Đường sắt & TOD', heroSubtitle: 'Khám phá, tra cứu và khai thác nguồn tài liệu chuyên ngành.',
         heroSearchLabel: 'Tìm kiếm tài liệu', heroPlaceholder: 'Tìm kiếm tài liệu, tiêu chuẩn, dự án...', search: 'Tìm kiếm',
         heroHint: 'Tìm theo tên, mã tiêu chuẩn hoặc từ khóa. Dữ liệu được tra cứu trực tiếp từ VSQI và tracuu.tcvn.vn.',
         disciplines: 'Danh mục chuyên ngành', discRail: 'Đường sắt', discWorks: 'Công trình', discElectric: 'Điện – Điện tử', discSignal: 'Tín hiệu', discDigital: 'Công nghệ số', discTod: 'TOD & Mobility',
         recentDocs: 'Tài liệu mới cập nhật', seeAll: 'Xem tất cả', recentNote: 'Các file mới nhất được tải lên thư viện số (elib), mới nhất trước.',
-        featuredCollections: 'Bộ sưu tập nổi bật', collectionsNote: 'Các bộ sưu tập là lối tắt tìm kiếm theo chủ đề; kết quả luôn được tra cứu trực tiếp từ API.',
+        featuredCollections: 'Bộ sưu tập nổi bật', collectionsNote: 'Các bộ sưu tập là lối tắt tìm kiếm theo chủ đề trong thư viện.',
         colRail: 'Tiêu chuẩn đường sắt', colRailDesc: 'Tra cứu tiêu chuẩn, quy chuẩn về đường sắt', colSafety: 'An toàn đường sắt', colSafetyDesc: 'Tài liệu về an toàn vận hành và khai thác',
         colBim: 'BIM & công nghệ số', colBimDesc: 'Mô hình thông tin và chuyển đổi số', colTod: 'TOD & quy hoạch', colTodDesc: 'Phát triển đô thị gắn với giao thông công cộng',
         colQuality: 'Quản lý chất lượng', colQualityDesc: 'Hệ thống quản lý chất lượng ISO', colWater: 'Công trình thủy lợi', colWaterDesc: 'Tiêu chuẩn công trình thủy lợi',
@@ -3303,7 +3317,7 @@
         searchIsoObp: 'Tìm trên ISO OBP', searchGoogle: 'Tìm trên Google',
         noPdfNote: 'API hiện chỉ cung cấp metadata của tiêu chuẩn; chưa có file PDF để xem trực tuyến hoặc tải xuống trong hệ thống này.',
         fieldsTab: 'Thông tin', generalInfo: 'Thông tin chung', scope: 'Phạm vi áp dụng', related: 'Tài liệu liên quan', history: 'Lịch sử soát xét', sourceInfo: 'Thông tin nguồn',
-        previewTitle: 'Xem trước thông tin tài liệu', previewNote: 'Đây là bản tóm tắt metadata từ API. Hệ thống chưa có trình xem PDF trực tuyến; vui lòng mở tài liệu tại nguồn gốc.',
+        previewTitle: 'Xem trước thông tin tài liệu', previewNote: 'Đây là bản tóm tắt thông tin của tiêu chuẩn. Thư viện chưa có file PDF cho tiêu chuẩn này; vui lòng xem tại nguồn gốc hoặc liên hệ quản trị thư viện để được hỗ trợ.',
         libraryTitle: 'Thư viện cá nhân', librarySubtitle: 'Tài liệu đã lưu và đã xem gần đây trên trình duyệt này (lưu bằng localStorage, chưa đồng bộ theo tài khoản).',
         favorites: 'Tài liệu đã lưu', favEmptyTitle: 'Chưa có tài liệu đã lưu', favEmptyText: 'Dùng nút “Lưu vào My Library” ở trang chi tiết hoặc kết quả tìm kiếm.',
         recentlyViewed: 'Đã xem gần đây', clearRecent: 'Xóa lịch sử xem', recentEmptyTitle: 'Chưa xem tài liệu nào', recentEmptyText: 'Các tài liệu bạn mở sẽ xuất hiện tại đây.',
@@ -3579,13 +3593,14 @@
         navHome: 'Home', navSearch: 'Search', navCategories: 'Categories', navDocuments: 'Documents', navLibrary: 'My Library',
         navDetail: 'Standard detail', navGroupExplore: 'Explore', navGroupLibrary: 'Library', navGroupAdmin: 'Administration',
         sidebarCollapse: 'Collapse sidebar', sidebarExpand: 'Expand sidebar', sidebarClose: 'Close menu',
-        login: 'Sign in', loginNote: 'Sign in under Documents to upload and manage library documents.',
+        sidebarGuestHint: 'Sign in or register to upload and manage library documents.',
+        login: 'Sign in', register: 'Register',
         heroTitle: 'Railway & TOD Knowledge Library', heroSubtitle: 'Discover, search and use specialist documents.',
         heroSearchLabel: 'Search documents', heroPlaceholder: 'Search documents, standards, projects...', search: 'Search',
         heroHint: 'Search by title, standard code or keyword. Data is queried live from VSQI and tracuu.tcvn.vn.',
         disciplines: 'Browse by discipline', discRail: 'Railway', discWorks: 'Structures', discElectric: 'Electrical – Electronics', discSignal: 'Signalling', discDigital: 'Digital Technology', discTod: 'TOD & Mobility',
         recentDocs: 'Recently updated', seeAll: 'See all', recentNote: 'The newest files uploaded to the digital library (elib), newest first.',
-        featuredCollections: 'Featured collections', collectionsNote: 'Collections are topic search shortcuts; results are always queried live from the API.',
+        featuredCollections: 'Featured collections', collectionsNote: 'Collections are topic shortcuts for searching the library.',
         colRail: 'Railway standards', colRailDesc: 'Standards and regulations for railways', colSafety: 'Railway safety', colSafetyDesc: 'Documents on safe operation',
         colBim: 'BIM & digital', colBimDesc: 'Information modelling and digital transformation', colTod: 'TOD & planning', colTodDesc: 'Transit-oriented development',
         colQuality: 'Quality management', colQualityDesc: 'ISO quality management systems', colWater: 'Hydraulic structures', colWaterDesc: 'Standards for hydraulic works',
@@ -3610,7 +3625,7 @@
         searchIsoObp: 'Search on ISO OBP', searchGoogle: 'Search on Google',
         noPdfNote: 'The API provides standard metadata only; there is no PDF to view or download in this system yet.',
         fieldsTab: 'Information', generalInfo: 'General information', scope: 'Scope', related: 'Related documents', history: 'Revision history', sourceInfo: 'Source information',
-        previewTitle: 'Document metadata preview', previewNote: 'This is a metadata summary from the API. There is no online PDF viewer yet; please open the document at its source.',
+        previewTitle: 'Document metadata preview', previewNote: 'This is a summary of the standard metadata. The library does not have a PDF file for this standard yet; please view it at the source or contact the library administrator for help.',
         libraryTitle: 'My Library', librarySubtitle: 'Saved and recently viewed documents in this browser (localStorage, not synced per account).',
         favorites: 'Saved documents', favEmptyTitle: 'No saved documents yet', favEmptyText: 'Use “Save to My Library” on the detail page or in search results.',
         recentlyViewed: 'Recently viewed', clearRecent: 'Clear viewing history', recentEmptyTitle: 'Nothing viewed yet', recentEmptyText: 'Documents you open will appear here.',
@@ -3985,7 +4000,8 @@
     function updateInspector(kind, result) {
       const box = $(`#${kind}-inspector`);
       if (!box) return;
-      box.hidden = false;
+      // Debug inspector chỉ hiện với admin đang hoạt động.
+      box.hidden = !(elibAuthStatus === 'ok' && canSeeDebugTools(elibUser));
       $(`#${kind}-timestamp`).textContent = result.timestamp;
       $(`#${kind}-request-url`).textContent = result.url;
       const statusEl = $(`#${kind}-http-status`);
@@ -4104,6 +4120,8 @@
       });
       const loginBtn = $('#header-login-btn');
       if (loginBtn) loginBtn.setAttribute('title', t('login'));
+      const registerBtn = $('#header-register-btn');
+      if (registerBtn) registerBtn.setAttribute('title', t('register'));
       const logoutBtn = $('#header-logout-btn');
       if (logoutBtn) logoutBtn.setAttribute('title', t('elibLogout'));
       $('#sidebar-close-btn')?.setAttribute('aria-label', t('sidebarClose'));
@@ -4192,6 +4210,7 @@
       }
     }
 
+    // ---- view switching + URL state ----
     function showView(name, push = true) {
       activeViewName = name;
       $$('.view-panel').forEach(panel => {
@@ -6656,14 +6675,43 @@
     // the Tài liệu view: 'ok' | 'anon' | 'disabled' | 'down'.
     let elibAuthStatus = 'anon';
 
+    // Debug UI (endpoint chip, tab Raw JSON, inspector) chỉ hiện với
+    // admin đang hoạt động; mặc định ẩn trong HTML cho khách.
+    function renderDebugTools() {
+      const show = elibAuthStatus === 'ok' && canSeeDebugTools(elibUser);
+      $$('.endpoint-chip').forEach(chip => { chip.hidden = !show; });
+      const rawTab = $('[data-response-tab="detail-raw"]');
+      if (rawTab) rawTab.hidden = !show;
+      if (!show) {
+        // Không để pane Raw JSON còn active khi quyền debug bị thu hồi.
+        const rawPane = $('#detail-raw-pane');
+        const fieldsPane = $('#detail-fields-pane');
+        if (rawPane && fieldsPane && !rawPane.hidden) {
+          rawPane.hidden = true;
+          rawPane.classList.remove('is-active');
+          fieldsPane.hidden = false;
+          fieldsPane.classList.add('is-active');
+          $$('[data-response-tab]').forEach(tab => tab.classList.toggle('is-active', tab.dataset.responseTab === 'detail-fields'));
+        }
+      }
+      ['search', 'detail'].forEach(kind => {
+        const box = $(`#${kind}-inspector`);
+        if (!box) return;
+        const hasResult = Boolean($(`#${kind}-timestamp`)?.textContent);
+        box.hidden = !(show && hasResult);
+      });
+    }
+
     function renderHeaderAuth() {
       const loginBtn = $('#header-login-btn');
+      const registerBtn = $('#header-register-btn');
       const logoutBtn = $('#header-logout-btn');
       const uploadBtn = $('#header-upload-btn');
       const userInfo = $('#header-user-info');
       if (!loginBtn) return;
       const loggedIn = elibAuthStatus === 'ok' && Boolean(elibUser);
       loginBtn.hidden = loggedIn;
+      if (registerBtn) registerBtn.hidden = loggedIn;
       logoutBtn.hidden = !loggedIn;
       userInfo.hidden = !loggedIn;
       if (loggedIn) {
@@ -6679,12 +6727,10 @@
       if (adminTocNav) adminTocNav.hidden = !vis.showAdminTocs;
       const adminGroup = $('#nav-group-admin');
       if (adminGroup) adminGroup.hidden = !vis.showAdminGroup;
-      $$('.endpoint-chip').forEach(chip => { chip.hidden = !vis.showEndpointChips; });
-      const loginNote = $('#header-login-note');
-      if (loginNote) loginNote.hidden = loggedIn;
+      renderDebugTools();
       const loginLock = $('#sidebar-login-lock');
       if (loginLock) {
-        const noteText = t('loginNote');
+        const noteText = t('sidebarGuestHint');
         loginLock.hidden = loggedIn;
         loginLock.setAttribute('title', noteText);
         loginLock.setAttribute('aria-label', noteText);
@@ -6788,6 +6834,10 @@
       }
     }
 
+    // Nút Đăng ký ở header đặt cờ này; loadDocumentsView mở form đăng ký
+    // thay vì form đăng nhập khi xác nhận khách chưa đăng nhập.
+    let pendingRegisterOpen = false;
+
     async function loadDocumentsView() {
       setElibBanner('');
       $('#elib-loading').hidden = false;
@@ -6800,6 +6850,8 @@
       renderElibSession();
       const { status, result } = await refreshElibAuth();
       $('#elib-loading').hidden = true;
+      const openRegister = pendingRegisterOpen;
+      pendingRegisterOpen = false;
       if (status === 'ok' && elibUser) {
         renderElibUserBar();
         // Mật khẩu tạm: chỉ hiện màn đổi mật khẩu (server cũng chặn
@@ -6817,7 +6869,12 @@
         return;
       }
       if (status === 'anon') {
-        $('#elib-login-box').hidden = false;
+        if (openRegister) {
+          $('#elib-login-box').hidden = true;
+          $('#elib-register-box').hidden = false;
+        } else {
+          $('#elib-login-box').hidden = false;
+        }
         return;
       }
       if (status === 'disabled') {
@@ -7207,7 +7264,7 @@
         syncViewerTextLayerScales();
       }
     });
-    $$('.nav-item').forEach(button => button.addEventListener('click', () => showView(button.dataset.view)));
+    $$('.nav-item[data-view]').forEach(button => button.addEventListener('click', () => showView(button.dataset.view)));
     $$('[data-goto-view]').forEach(button => button.addEventListener('click', () => showView(button.dataset.gotoView)));
     $('#mobile-menu').addEventListener('click', () => {
       const sidebar = $('#app-sidebar');
@@ -7294,6 +7351,10 @@
     $('#preview-modal').addEventListener('click', event => { if (event.target === event.currentTarget) event.currentTarget.hidden = true; });
     $('#library-clear-recent').addEventListener('click', () => { writeList('smartrail-recent', []); renderLibrary(); showToast(t('clearRecentDone')); });
     $('#header-login-btn').addEventListener('click', () => showView('documents'));
+    $('#header-register-btn')?.addEventListener('click', () => {
+      pendingRegisterOpen = true;
+      showView('documents');
+    });
     $('#header-upload-btn').addEventListener('click', () => showView('documents'));
     $('#header-logout-btn').addEventListener('click', async () => {
       await elibFetchJson('/auth/logout', { method: 'POST' });
