@@ -3244,11 +3244,29 @@
     };
   }
 
+  function computeSidebarCollapsed(userPref, viewName) {
+    if (typeof userPref === 'boolean') return userPref;
+    return viewName === 'admin-tocs';
+  }
+
+  function computeAdminNavVisibility(loggedIn, isAdmin, canManageTocs) {
+    const showAdminUsers = Boolean(loggedIn && isAdmin);
+    const showAdminTocs = Boolean(loggedIn && canManageTocs);
+    return {
+      showAdminUsers,
+      showAdminTocs,
+      showAdminGroup: showAdminUsers || showAdminTocs,
+      showEndpointChips: showAdminUsers
+    };
+  }
+
+  const uiHelpers = { computeSidebarCollapsed, computeAdminNavVisibility };
   const fileHelpers = { fileKindFromName, needsLoginForDoc, formatFileSize, elibDownloadPath, elibPreviewPath, elibViewPath, previewAffordance, previewErrorKey, downloadAffordance, viewerToolbar, downloadErrorKey, filenameFromDisposition, endOfPreviewKind, previewStateKey, parseDocDeepLink, docDeepLinkHash, canChangeVisibility, visibilityErrorKey, normalizeContact, passwordPairErrorKey, validateRegistration, registerErrorKey, loginErrorKey, changePasswordErrorKey, adminErrorKey, isAdminUser, canSeeDebugTools, roleOptionsForUser, canUploadStandardFile, standardFilesPath, standardFileState, headerPdfAction, buildStandardFileDoc, codeCheckWarningKey, standardUploadErrorKey, summaryMatchesCode, buildSummaryDetail, resolveSummaryFallback, adminStandardPath, canEditStandardMetadata, parseIcsInput, formatIcsInput, normalizeDateInput, buildManualPrefill, buildManualSavePayload, manualSaveErrorKey, TOC_POLL_INTERVAL_MS, TOC_POLL_MAX_RETRIES, elibTocPath, resolveTocViewState, shouldPollToc, tocFooterKeys, buildTocTree, normalizeTocSearchText, filterTocTree, findActiveTocNodeId, tocNodeClickAction, createTocListDom, ADMIN_TOC_MAX_NODES, ADMIN_TOC_MAX_TITLE_LENGTH, ADMIN_TOC_MAX_NOTE_LENGTH, ADMIN_TOC_DEFAULT_LIMIT, canManageAdminTocs, adminTocsListPath, adminFileTocPath, adminTocActionRequest, adminTocTotalPages, canReextractToc, adminTocPreviewPath, validateAdminTocNodes, adminTocMoveNode, adminTocInsertNode, adminTocRemoveNode, adminTocErrorKey, formatAdminTocError, PDF_SEARCH_MIN_QUERY_LENGTH, PDF_SEARCH_MAX_RESULTS, PDF_SEARCH_SNIPPET_MAX_LENGTH, PDF_SEARCH_BATCH_SIZE, PDF_SEARCH_NO_TEXT_PROBE_PAGES, extractPageText, normalizeSearchTextWithMap, normalizeSearchQuery, mapRawRangeToItemRanges, buildMatchSnippet, searchPageText, createPdfSearchEngine, VIEWER_TEXT_SELECTABLE, resolveViewerTextLayerBehavior, applyTextLayerSelectability, isViewerPreviewOnly, shouldInterceptViewerFindShortcut, formatSearchCounter, computeTextLayerScale, createSearchResultsDom, applyHighlightsToTextDivs, createPdfViewerSearchSession };
 
   if (typeof document === 'undefined') {
     globalThis.__vsqiDetailModel = detailModel;
     globalThis.__smartrailFileHelpers = fileHelpers;
+    globalThis.__smartrailUiHelpers = uiHelpers;
     return;
   }
 
@@ -3264,7 +3282,10 @@
 
     const I18N = {
       vi: {
-        navHome: 'Trang chủ', navSearch: 'Tìm kiếm', navCategories: 'Danh mục', navDocuments: 'Tài liệu', navLibrary: 'Thư viện cá nhân', navAdmin: 'Quản trị',
+        navHome: 'Trang chủ', navSearch: 'Tìm kiếm', navCategories: 'Danh mục', navDocuments: 'Tài liệu', navLibrary: 'Thư viện cá nhân',
+        navDetail: 'Chi tiết tiêu chuẩn', navGroupExplore: 'Khám phá', navGroupLibrary: 'Thư viện', navGroupAdmin: 'Quản trị',
+        sidebarCollapse: 'Thu gọn thanh bên', sidebarExpand: 'Mở rộng thanh bên', sidebarClose: 'Đóng menu',
+        sidebarGuestHint: 'Đăng nhập hoặc đăng ký để tải lên và quản lý tài liệu.',
         login: 'Đăng nhập', register: 'Đăng ký',
         heroTitle: 'Thư viện tri thức Đường sắt & TOD', heroSubtitle: 'Khám phá, tra cứu và khai thác nguồn tài liệu chuyên ngành.',
         heroSearchLabel: 'Tìm kiếm tài liệu', heroPlaceholder: 'Tìm kiếm tài liệu, tiêu chuẩn, dự án...', search: 'Tìm kiếm',
@@ -3569,7 +3590,10 @@
         activeFilters: '{n} bộ lọc'
       },
       en: {
-        navHome: 'Home', navSearch: 'Search', navCategories: 'Categories', navDocuments: 'Documents', navLibrary: 'My Library', navAdmin: 'Admin',
+        navHome: 'Home', navSearch: 'Search', navCategories: 'Categories', navDocuments: 'Documents', navLibrary: 'My Library',
+        navDetail: 'Standard detail', navGroupExplore: 'Explore', navGroupLibrary: 'Library', navGroupAdmin: 'Administration',
+        sidebarCollapse: 'Collapse sidebar', sidebarExpand: 'Expand sidebar', sidebarClose: 'Close menu',
+        sidebarGuestHint: 'Sign in or register to upload and manage library documents.',
         login: 'Sign in', register: 'Register',
         heroTitle: 'Railway & TOD Knowledge Library', heroSubtitle: 'Discover, search and use specialist documents.',
         heroSearchLabel: 'Search documents', heroPlaceholder: 'Search documents, standards, projects...', search: 'Search',
@@ -4065,35 +4089,144 @@
       return badge;
     }
 
-    // ---- admin dropdown (Quản trị) ----
-    function closeAdminDropdown() {
-      const panel = $('#nav-admin-panel');
-      if (panel) panel.hidden = true;
-      $('#nav-admin-toggle')?.setAttribute('aria-expanded', 'false');
+    // ---- App Shell: sidebar collapse, drawer focus trap & view switching ----
+    const SIDEBAR_PREF_KEY = 'smartrail-sidebar-collapsed';
+    const VIEW_TITLE_KEYS = {
+      home: 'navHome',
+      search: 'navSearch',
+      categories: 'navCategories',
+      detail: 'navDetail',
+      documents: 'navDocuments',
+      library: 'navLibrary',
+      'admin-users': 'navAdminUsers',
+      'admin-tocs': 'navAdminTocs'
+    };
+    let activeViewName = 'home';
+    let drawerKeydownHandler = null;
+
+    function readSidebarPref() {
+      try {
+        const raw = localStorage.getItem(SIDEBAR_PREF_KEY);
+        if (raw === 'true') return true;
+        if (raw === 'false') return false;
+      } catch { /* ignore */ }
+      return null;
     }
 
-    function positionAdminDropdown() {
-      const toggle = $('#nav-admin-toggle');
-      const panel = $('#nav-admin-panel');
-      if (!toggle || !panel || panel.hidden) return;
-      if (window.innerWidth <= 960) { panel.style.top = ''; panel.style.left = ''; return; }
-      const rect = toggle.getBoundingClientRect();
-      panel.style.top = `${rect.bottom + 6}px`;
-      panel.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - panel.offsetWidth - 8))}px`;
+    function updateSidebarTooltips() {
+      $$('.nav-item').forEach(btn => {
+        const label = btn.querySelector('.nav-label')?.textContent?.trim();
+        if (label) btn.setAttribute('title', label);
+      });
+      const loginBtn = $('#header-login-btn');
+      if (loginBtn) loginBtn.setAttribute('title', t('login'));
+      const registerBtn = $('#header-register-btn');
+      if (registerBtn) registerBtn.setAttribute('title', t('register'));
+      const logoutBtn = $('#header-logout-btn');
+      if (logoutBtn) logoutBtn.setAttribute('title', t('elibLogout'));
+      $('#sidebar-close-btn')?.setAttribute('aria-label', t('sidebarClose'));
+    }
+
+    function applySidebarCollapsed(viewName = activeViewName) {
+      const collapsed = computeSidebarCollapsed(readSidebarPref(), viewName);
+      document.body.classList.toggle('sidebar-is-collapsed', collapsed);
+      const btn = $('#sidebar-collapse-btn');
+      if (btn) {
+        const label = t(collapsed ? 'sidebarExpand' : 'sidebarCollapse');
+        btn.setAttribute('aria-expanded', String(!collapsed));
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
+      }
+    }
+
+    function updateTopbarTitle(name = activeViewName) {
+      const titleEl = $('#topbar-title');
+      if (!titleEl) return;
+      const key = VIEW_TITLE_KEYS[name] || 'navHome';
+      titleEl.dataset.i18n = key;
+      titleEl.textContent = t(key);
+    }
+
+    function getFocusableInDrawer(sidebar) {
+      if (!sidebar) return [];
+      return $$(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        sidebar
+      ).filter(el => !el.closest('[hidden]') && el.offsetParent !== null);
+    }
+
+    function openMobileDrawer() {
+      const sidebar = $('#app-sidebar');
+      const backdrop = $('#sidebar-backdrop');
+      if (!sidebar) return;
+      sidebar.classList.add('is-open');
+      $('#main-nav')?.classList.add('is-open');
+      document.body.classList.add('is-drawer-open');
+      if (backdrop) backdrop.hidden = false;
+      $('#mobile-menu')?.setAttribute('aria-expanded', 'true');
+      const focusTarget = $('#sidebar-close-btn');
+      if (focusTarget && focusTarget.offsetParent !== null) {
+        focusTarget.focus();
+      } else {
+        getFocusableInDrawer(sidebar)[0]?.focus();
+      }
+      if (!drawerKeydownHandler) {
+        drawerKeydownHandler = event => {
+          if (event.key !== 'Tab') return;
+          if (!sidebar.classList.contains('is-open')) return;
+          const focusables = getFocusableInDrawer(sidebar);
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (event.shiftKey) {
+            if (document.activeElement === first || !sidebar.contains(document.activeElement)) {
+              event.preventDefault();
+              last.focus();
+            }
+          } else if (document.activeElement === last || !sidebar.contains(document.activeElement)) {
+            event.preventDefault();
+            first.focus();
+          }
+        };
+        document.addEventListener('keydown', drawerKeydownHandler);
+      }
+    }
+
+    function closeMobileDrawer({ restoreFocus = false } = {}) {
+      const sidebar = $('#app-sidebar');
+      const backdrop = $('#sidebar-backdrop');
+      const wasOpen = Boolean(sidebar?.classList.contains('is-open'));
+      sidebar?.classList.remove('is-open');
+      $('#main-nav')?.classList.remove('is-open');
+      document.body.classList.remove('is-drawer-open');
+      if (backdrop) backdrop.hidden = true;
+      $('#mobile-menu')?.setAttribute('aria-expanded', 'false');
+      if (drawerKeydownHandler) {
+        document.removeEventListener('keydown', drawerKeydownHandler);
+        drawerKeydownHandler = null;
+      }
+      if (restoreFocus && wasOpen) {
+        $('#mobile-menu')?.focus();
+      }
     }
 
     // ---- view switching + URL state ----
     function showView(name, push = true) {
+      activeViewName = name;
       $$('.view-panel').forEach(panel => {
         const visible = panel.id === `view-${name}`;
         panel.hidden = !visible;
         panel.classList.toggle('is-visible', visible);
       });
-      $$('.nav-item').forEach(button => button.classList.toggle('is-active', button.dataset.view === name));
-      $('#nav-admin-toggle')?.classList.toggle('is-active', name === 'admin-users' || name === 'admin-tocs');
-      closeAdminDropdown();
-      $('#main-nav').classList.remove('is-open');
-      $('#mobile-menu')?.setAttribute('aria-expanded', 'false');
+      $$('.nav-item').forEach(button => {
+        const active = button.dataset.view === name;
+        button.classList.toggle('is-active', active);
+        if (active) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      });
+      closeMobileDrawer({ restoreFocus: false });
+      applySidebarCollapsed(name);
+      updateTopbarTitle(name);
       if (name === 'library') renderLibrary();
       if (name === 'documents') void loadDocumentsView();
       if (name === 'admin-users') void loadAdminUsersView();
@@ -6465,6 +6598,9 @@
       $('#lang-en').classList.toggle('is-active', currentLang === 'en');
       $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
       $$('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+      updateTopbarTitle(activeViewName);
+      updateSidebarTooltips();
+      applySidebarCollapsed(activeViewName);
       if (lastSearchPayload) applyFiltersAndRender();
       renderHeaderAuth();
       renderCategories();
@@ -6578,16 +6714,28 @@
       if (registerBtn) registerBtn.hidden = loggedIn;
       logoutBtn.hidden = !loggedIn;
       userInfo.hidden = !loggedIn;
-      if (loggedIn) userInfo.textContent = t('headerSignedInAs', { email: elibUser.email || '', role: elibUser.role || '' });
+      if (loggedIn) {
+        const signedInText = t('headerSignedInAs', { email: elibUser.email || '', role: elibUser.role || '' });
+        userInfo.textContent = signedInText;
+        userInfo.setAttribute('title', signedInText);
+      }
       uploadBtn.hidden = !(loggedIn && (elibUser.role === 'editor' || elibUser.role === 'admin'));
-      const adminDropdown = $('#nav-admin-dropdown');
-      if (adminDropdown) adminDropdown.hidden = !(loggedIn && isAdminUser(elibUser));
-      if (!loggedIn || !isAdminUser(elibUser)) closeAdminDropdown();
+      const vis = computeAdminNavVisibility(loggedIn, isAdminUser(elibUser), canManageAdminTocs(elibUser));
       const adminNav = $('#nav-admin-users');
-      if (adminNav) adminNav.hidden = !(loggedIn && isAdminUser(elibUser));
+      if (adminNav) adminNav.hidden = !vis.showAdminUsers;
       const adminTocNav = $('#nav-admin-tocs');
-      if (adminTocNav) adminTocNav.hidden = !(loggedIn && canManageAdminTocs(elibUser));
+      if (adminTocNav) adminTocNav.hidden = !vis.showAdminTocs;
+      const adminGroup = $('#nav-group-admin');
+      if (adminGroup) adminGroup.hidden = !vis.showAdminGroup;
       renderDebugTools();
+      const loginLock = $('#sidebar-login-lock');
+      if (loginLock) {
+        const noteText = t('sidebarGuestHint');
+        loginLock.hidden = loggedIn;
+        loginLock.setAttribute('title', noteText);
+        loginLock.setAttribute('aria-label', noteText);
+        loginLock.setAttribute('data-tooltip', noteText);
+      }
       // When elib is down/disabled, keep Đăng nhập visible (it opens the
       // Tài liệu view, which explains the state) and hide Tải lên.
       loginBtn.disabled = false;
@@ -7117,26 +7265,28 @@
       }
     });
     $$('.nav-item[data-view]').forEach(button => button.addEventListener('click', () => showView(button.dataset.view)));
-    $('#nav-admin-toggle')?.addEventListener('click', event => {
-      event.stopPropagation();
-      const panel = $('#nav-admin-panel');
-      const open = panel.hidden;
-      panel.hidden = !open;
-      $('#nav-admin-toggle').setAttribute('aria-expanded', String(open));
-      if (open) positionAdminDropdown();
-    });
-    document.addEventListener('click', event => {
-      const dropdown = $('#nav-admin-dropdown');
-      if (dropdown && !dropdown.contains(event.target)) closeAdminDropdown();
-    });
-    window.addEventListener('resize', positionAdminDropdown);
-    window.addEventListener('scroll', () => { if (window.innerWidth > 960) closeAdminDropdown(); }, { passive: true });
     $$('[data-goto-view]').forEach(button => button.addEventListener('click', () => showView(button.dataset.gotoView)));
     $('#mobile-menu').addEventListener('click', () => {
-      const nav = $('#main-nav');
-      const open = nav.classList.toggle('is-open');
-      $('#mobile-menu').setAttribute('aria-expanded', String(open));
+      const sidebar = $('#app-sidebar');
+      if (sidebar?.classList.contains('is-open')) closeMobileDrawer({ restoreFocus: true });
+      else openMobileDrawer();
     });
+    $('#sidebar-close-btn')?.addEventListener('click', () => closeMobileDrawer({ restoreFocus: true }));
+    $('#sidebar-backdrop')?.addEventListener('click', () => closeMobileDrawer({ restoreFocus: true }));
+    $('#sidebar-collapse-btn')?.addEventListener('click', () => {
+      const next = !document.body.classList.contains('sidebar-is-collapsed');
+      try { localStorage.setItem(SIDEBAR_PREF_KEY, String(next)); } catch { /* ignore */ }
+      applySidebarCollapsed(activeViewName);
+    });
+    $('#sidebar-login-lock')?.addEventListener('click', () => showView('documents'));
+    if (typeof window.matchMedia === 'function') {
+      const desktopMq = window.matchMedia('(min-width: 1024px)');
+      const onDesktopChange = event => {
+        if (event.matches) closeMobileDrawer({ restoreFocus: false });
+      };
+      if (typeof desktopMq.addEventListener === 'function') desktopMq.addEventListener('change', onDesktopChange);
+      else if (typeof desktopMq.addListener === 'function') desktopMq.addListener(onDesktopChange);
+    }
     $('#lang-vi').addEventListener('click', () => applyLanguage('vi'));
     $('#lang-en').addEventListener('click', () => applyLanguage('en'));
     $('#to-top').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
@@ -7308,12 +7458,10 @@
       if (event.key === 'Escape') {
         const modal = $('#preview-modal');
         if (modal && !modal.hidden) { modal.hidden = true; return; }
-        const adminPanel = $('#nav-admin-panel');
-        if (adminPanel && !adminPanel.hidden) { closeAdminDropdown(); return; }
-        const nav = $('#main-nav');
-        if (nav && nav.classList.contains('is-open')) {
-          nav.classList.remove('is-open');
-          $('#mobile-menu')?.setAttribute('aria-expanded', 'false');
+        const sidebar = $('#app-sidebar');
+        if (sidebar && sidebar.classList.contains('is-open')) {
+          closeMobileDrawer({ restoreFocus: true });
+          return;
         }
         return;
       }
@@ -8046,8 +8194,6 @@
       if (!badge) return;
       badge.hidden = !(count > 0);
       badge.textContent = String(count || 0);
-      const toggleBadge = $('#nav-admin-pending-count');
-      if (toggleBadge) { toggleBadge.hidden = !(count > 0); toggleBadge.textContent = String(count || 0); }
       const sectionCount = $('#admin-pending-count');
       if (sectionCount) sectionCount.textContent = String(count || 0);
     }

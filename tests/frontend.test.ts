@@ -67,8 +67,8 @@ describe('Smart.Rail Digital Library static assets', () => {
       expect(page.body).toContain('elib-dropzone');
       expect(page.body).toContain('nav-library-count');
       expect(page.body).toContain('hero-chips');
-      expect(page.body).toContain('playground.css?v=21');
-      expect(page.body).toContain('playground.js?v=21');
+      expect(page.body).toContain('playground.css?v=22');
+      expect(page.body).toContain('playground.js?v=22');
       // No fake mockup numbers may leak into the UI
       expect(page.body).not.toContain('12,480');
       expect(page.body).not.toContain('2.5 MB');
@@ -140,6 +140,109 @@ describe('Smart.Rail Digital Library static assets', () => {
       const response = await app.inject({ method: 'POST', url: '/internal/diagnostics/vsqi' });
       expect(response.statusCode).toBe(404);
       expect(response.json().error.code).toBe('ROUTE_NOT_FOUND');
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('preserves all required hook IDs, hides endpoint-chip by default, and supports App Shell + Left Sidebar', async () => {
+    const app = await createApp(provider);
+    try {
+      const page = await app.inject({ method: 'GET', url: '/' });
+      const html = page.body;
+      for (const id of [
+        'app-shell',
+        'app-sidebar',
+        'sidebar-collapse-btn',
+        'sidebar-close-btn',
+        'sidebar-backdrop',
+        'main-nav',
+        'mobile-menu',
+        'topbar-title',
+        'nav-group-explore',
+        'nav-group-library',
+        'nav-group-admin',
+        'nav-admin-users',
+        'nav-admin-tocs',
+        'nav-pending-count',
+        'nav-library-count',
+        'header-login-btn',
+        'header-register-btn',
+        'header-logout-btn',
+        'header-upload-btn',
+        'header-user-info',
+        'sidebar-login-lock',
+        'lang-vi',
+        'lang-en'
+      ]) {
+        expect(html, `missing id="${id}"`).toContain(`id="${id}"`);
+      }
+
+      // Admin group hidden by default
+      expect(html).toMatch(/id="nav-group-admin"[^>]*hidden/);
+      // All endpoint-chips hidden by default (only shown to admins)
+      const chips = html.match(/<div class="endpoint-chip"[^>]*>/g) ?? [];
+      expect(chips.length).toBeGreaterThanOrEqual(4);
+      for (const chip of chips) {
+        expect(chip).toContain('hidden');
+      }
+
+      const styles = await app.inject({ method: 'GET', url: '/playground.css' });
+      expect(styles.body).toContain('.app-shell');
+      expect(styles.body).toContain('.app-sidebar');
+      expect(styles.body).toContain('.button-primary');
+      expect(styles.body).toContain('.elib-auth-grid');
+      expect(styles.body).toContain('--topbar-h');
+
+      const script = await app.inject({ method: 'GET', url: '/playground.js' });
+      expect(script.body).toContain('computeSidebarCollapsed');
+      expect(script.body).toContain('computeAdminNavVisibility');
+      expect(script.body).toContain('openMobileDrawer');
+      expect(script.body).toContain('closeMobileDrawer');
+
+      // Evaluate pure UI helpers directly in Node context
+      const runner = new Function('globalThis', script.body);
+      const sandbox: Record<string, unknown> = {};
+      runner(sandbox);
+      const uiHelpers = sandbox.__smartrailUiHelpers as {
+        computeSidebarCollapsed: (userPref: boolean | null, viewName: string) => boolean;
+        computeAdminNavVisibility: (
+          loggedIn: boolean,
+          isAdmin: boolean,
+          canManageTocs: boolean
+        ) => {
+          showAdminUsers: boolean;
+          showAdminTocs: boolean;
+          showAdminGroup: boolean;
+          showEndpointChips: boolean;
+        };
+      };
+
+      // Auto-rail on admin-tocs only when no explicit user preference exists
+      expect(uiHelpers.computeSidebarCollapsed(null, 'admin-tocs')).toBe(true);
+      expect(uiHelpers.computeSidebarCollapsed(null, 'home')).toBe(false);
+      expect(uiHelpers.computeSidebarCollapsed(false, 'admin-tocs')).toBe(false);
+      expect(uiHelpers.computeSidebarCollapsed(true, 'home')).toBe(true);
+
+      // Admin group & endpoint-chips hidden for anonymous, member, and editor; visible for admin
+      expect(uiHelpers.computeAdminNavVisibility(false, false, false)).toEqual({
+        showAdminUsers: false,
+        showAdminTocs: false,
+        showAdminGroup: false,
+        showEndpointChips: false
+      });
+      expect(uiHelpers.computeAdminNavVisibility(true, false, false)).toEqual({
+        showAdminUsers: false,
+        showAdminTocs: false,
+        showAdminGroup: false,
+        showEndpointChips: false
+      });
+      expect(uiHelpers.computeAdminNavVisibility(true, true, true)).toEqual({
+        showAdminUsers: true,
+        showAdminTocs: true,
+        showAdminGroup: true,
+        showEndpointChips: true
+      });
     } finally {
       await app.close();
     }

@@ -330,8 +330,8 @@ describe('gắn DOM & hợp đồng tĩnh P3', () => {
     ]) {
       expect(indexHtml, id).toContain(`id="${id}"`);
     }
-    expect(indexHtml).toContain('playground.css?v=21');
-    expect(indexHtml).toContain('playground.js?v=21');
+    expect(indexHtml).toContain('playground.css?v=22');
+    expect(indexHtml).toContain('playground.js?v=22');
     expect(indexHtml).not.toContain('pdfjs');
   });
 

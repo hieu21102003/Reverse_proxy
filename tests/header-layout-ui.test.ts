@@ -2,9 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Header 2 tầng (2026-12-10): hàng trên (logo, VI/EN, đăng nhập/đăng ký)
- * cuộn đi, chỉ hàng menu sticky; hamburger ở ≤960px; menu nowrap +
- * cuộn ngang; hai mục admin gom vào dropdown "Quản trị"; thanh viewer
+ * App Shell + Light Left Sidebar + Compact Topbar (thay thế header 2 tầng),
+ * drawer < 1024px kèm focus trap, auto-rail cho admin-tocs, và thanh viewer
  * gọn một hàng. Kiểm bằng đọc source (cùng mẫu tests/quick-fixes-ui).
  */
 
@@ -27,88 +26,69 @@ const sliceBetween = (start: string, end: string) => {
   return playgroundJs.slice(from, to);
 };
 
-describe('header 2 tầng: chỉ hàng menu sticky', () => {
-  it('HTML: hàng trên chứa brand + tools, hàng menu riêng chứa hamburger + nav', () => {
-    const headerEnd = indexHtml.indexOf('</header>');
-    const menuRow = indexHtml.indexOf('class="header-menu-row"');
-    expect(menuRow).toBeGreaterThan(headerEnd);
-    const topRow = indexHtml.slice(0, headerEnd);
-    expect(topRow).toContain('header-top-inner');
-    expect(topRow).toContain('class="brand"');
-    expect(topRow).toContain('header-tools');
-    expect(topRow).not.toContain('main-nav');
-    const menu = indexHtml.slice(menuRow, indexHtml.indexOf('<main'));
-    expect(menu).toContain('id="mobile-menu"');
-    expect(menu).toContain('aria-controls="main-nav"');
-    expect(menu).toContain('id="main-nav"');
+describe('App Shell: Light Left Sidebar và Topbar gọn 56px', () => {
+  it('HTML: .app-shell gồm aside.app-sidebar (3 nhóm nav + footer auth) và .app-workspace > header.app-topbar', () => {
+    expect(indexHtml).toContain('class="app-shell"');
+    expect(indexHtml).toContain('class="app-sidebar" id="app-sidebar"');
+    expect(indexHtml).toContain('class="app-workspace"');
+    expect(indexHtml).toContain('class="site-header app-topbar"');
+    expect(indexHtml).not.toContain('class="header-menu-row"');
+    expect(indexHtml).not.toContain('id="nav-admin-dropdown"');
+    expect(indexHtml).toContain('id="mobile-menu"');
+    expect(indexHtml).toContain('aria-controls="app-sidebar"');
+    expect(indexHtml).toContain('id="main-nav"');
+    expect(indexHtml).toContain('id="topbar-title"');
   });
 
-  it('CSS: .site-header không sticky, .header-menu-row sticky top 0', () => {
-    expect(cssBlock('.site-header {')).not.toContain('position: sticky');
-    const menuRow = cssBlock('.header-menu-row {');
-    expect(menuRow).toContain('position: sticky');
-    expect(menuRow).toContain('top: 0');
+  it('CSS: Light Sidebar (--card, --line), sticky topbar 56px, rail thu gọn ≥1024px và drawer <1024px', () => {
+    const sidebar = cssBlock('.app-sidebar {');
+    expect(sidebar).toContain('position: sticky');
+    expect(sidebar).toContain('width: var(--sidebar-w)');
+    expect(sidebar).toContain('background: var(--card)');
+    const topbar = cssBlock('.site-header {');
+    expect(topbar).toContain('position: sticky');
+    expect(topbar).toContain('height: var(--topbar-h)');
+    expect(playgroundCss).toContain('@media (min-width: 1024px)');
+    expect(playgroundCss).toContain('body.sidebar-is-collapsed .app-sidebar');
+    expect(playgroundCss).toContain('@media (max-width: 1023px)');
+    expect(playgroundCss).toContain('.app-sidebar.is-open');
+    expect(playgroundCss).toContain('.sidebar-backdrop');
   });
 
-  it('menu nowrap + cuộn ngang, item flex:none (không tự xuống hàng)', () => {
-    const nav = cssBlock('.main-nav {');
-    expect(nav).toContain('flex-wrap: nowrap');
-    expect(nav).toContain('overflow-x: auto');
-    expect(cssBlock('.nav-item {')).toContain('flex: none');
-  });
-
-  it('hamburger ở ≤960px, không còn rule menu trong breakpoint 600px', () => {
-    const bp960 = playgroundCss.slice(
-      playgroundCss.indexOf('@media (max-width: 960px)'),
-      playgroundCss.indexOf('@media (max-width: 820px)'),
-    );
-    expect(bp960).toContain('.mobile-menu { display: inline-flex');
-    expect(bp960).toContain('.main-nav.is-open { display: flex; }');
-    expect(bp960).toContain('flex-direction: column');
-    const bp600 = playgroundCss.slice(
-      playgroundCss.indexOf('@media (max-width: 600px)'),
-      playgroundCss.indexOf('@media (prefers-reduced-motion'),
-    );
-    expect(bp600).not.toContain('.mobile-menu');
-    expect(bp600).not.toContain('.main-nav');
+  it('CSS: định nghĩa .button-primary, .elib-auth-grid và .detail-hero-top', () => {
+    expect(playgroundCss).toContain('.button-primary {');
+    expect(playgroundCss).toContain('.elib-auth-grid {');
+    expect(playgroundCss).toContain('.detail-hero-top {');
   });
 });
 
-describe('dropdown Quản trị gom hai mục admin', () => {
-  it('HTML: toggle aria + panel chứa admin-users/admin-tocs, ẩn mặc định', () => {
-    expect(indexHtml).toContain('id="nav-admin-dropdown" hidden');
-    expect(indexHtml).toContain('id="nav-admin-toggle"');
-    expect(indexHtml).toContain('aria-haspopup="true"');
-    expect(indexHtml).toContain('aria-expanded="false" aria-controls="nav-admin-panel"');
-    expect(indexHtml).toContain('data-i18n="navAdmin">Quản trị');
+describe('nhóm Quản trị trong sidebar, auto-rail và focus trap drawer', () => {
+  it('HTML & JS: #nav-group-admin ẩn mặc định, renderHeaderAuth cập nhật theo quyền admin', () => {
+    expect(indexHtml).toContain('id="nav-group-admin" hidden');
     const panel = indexHtml.slice(
-      indexHtml.indexOf('id="nav-admin-panel"'),
-      indexHtml.indexOf('data-view="library"'),
+      indexHtml.indexOf('id="nav-group-admin"'),
+      indexHtml.indexOf('class="sidebar-footer"'),
     );
     expect(panel).toContain('data-view="admin-users"');
     expect(panel).toContain('data-view="admin-tocs"');
-    expect(panel).toContain('navAdminUsers');
-    expect(panel).toContain('navAdminTocs');
-    expect(playgroundJs).toContain("navAdmin: 'Quản trị'");
-    expect(playgroundJs).toContain("navAdmin: 'Admin'");
-  });
-
-  it('renderHeaderAuth chỉ hiện dropdown cho admin đã đăng nhập', () => {
     const header = sliceBetween('function renderHeaderAuth()', 'async function refreshElibAuth()');
-    expect(header).toContain("$('#nav-admin-dropdown')");
-    expect(header).toContain('adminDropdown.hidden = !(loggedIn && isAdminUser(elibUser))');
-    expect(header).toContain('closeAdminDropdown()');
+    expect(header).toContain("$('#nav-group-admin')");
+    expect(header).toContain('computeAdminNavVisibility');
+    expect(header).toContain('renderDebugTools()');
   });
 
-  it('đóng khi chọn mục / bấm ngoài / Escape; toggle sáng khi ở màn admin', () => {
-    expect(playgroundJs).toContain("$$('.nav-item[data-view]')");
+  it('JS: quản lý drawer focus trap, trả focus về #mobile-menu và auto-rail cho admin-tocs', () => {
     const showView = sliceBetween('function showView(name, push = true)', 'function goSearch');
-    expect(showView).toContain("$('#nav-admin-toggle')?.classList.toggle('is-active', name === 'admin-users' || name === 'admin-tocs')");
-    expect(showView).toContain('closeAdminDropdown()');
-    expect(playgroundJs).toContain("document.addEventListener('click'");
-    expect(playgroundJs).toContain('!dropdown.contains(event.target)');
+    expect(showView).toContain('closeMobileDrawer');
+    expect(showView).toContain('applySidebarCollapsed(name)');
+    expect(showView).toContain('updateTopbarTitle(name)');
+    const openDrawer = sliceBetween('function openMobileDrawer()', 'function closeMobileDrawer');
+    expect(openDrawer).toContain('getFocusableInDrawer');
+    expect(openDrawer).toContain("event.key !== 'Tab'");
+    const closeDrawer = sliceBetween('function closeMobileDrawer', 'function showView');
+    expect(closeDrawer).toContain("$('#mobile-menu')?.focus()");
     const escape = sliceBetween("if (event.key === 'Escape')", "if (event.key === '/'");
-    expect(escape).toContain('closeAdminDropdown()');
+    expect(escape).toContain('closeMobileDrawer({ restoreFocus: true })');
   });
 });
 
@@ -124,8 +104,8 @@ describe('thanh viewer gọn một hàng', () => {
     expect(playgroundCss).toContain('.doc-viewer-bar { padding: 6px 8px; gap: 6px; }');
   });
 
-  it('cache-bust asset playground lên ?v=21', () => {
-    expect(indexHtml).toContain('playground.css?v=21');
-    expect(indexHtml).toContain('playground.js?v=21');
+  it('cache-bust asset playground lên ?v=22', () => {
+    expect(indexHtml).toContain('playground.css?v=22');
+    expect(indexHtml).toContain('playground.js?v=22');
   });
 });
