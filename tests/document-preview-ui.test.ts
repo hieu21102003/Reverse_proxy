@@ -13,11 +13,13 @@ import '../public/playground.js';
 interface PreviewAffordance {
   showPreview: boolean;
   showPreparing: boolean;
+  preparingKey: string;
   showViewFull: boolean;
   isImage: boolean;
   previewPages: number | null;
   pageCount: number | null;
   previewStatus: string | null;
+  renderStatus: string | null;
 }
 
 const helpers = (globalThis as unknown as {
@@ -27,6 +29,8 @@ const helpers = (globalThis as unknown as {
     endOfPreviewKind: (user: unknown) => string;
     elibPreviewPath: (doc: unknown) => string | null;
     elibViewPath: (doc: unknown) => string | null;
+    previewStateKey: (doc: unknown) => string | null;
+    viewerToolbar: (doc: unknown, mode: string) => { showDownload: boolean; showPrint: boolean };
   };
 }).__smartrailFileHelpers;
 
@@ -84,6 +88,45 @@ describe('previewAffordance — trạng thái nút theo preview_status × can_vi
     }
   });
 
+  it('DOCX render ready: xem trước + xem toàn bộ như PDF (không chặn theo mime_type)', () => {
+    const aff = helpers.previewAffordance(docWith({ can_view_full: true }, {
+      original_filename: 'mau.docx',
+      mime_type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      render_status: 'ready'
+    }));
+    expect(aff.showPreview).toBe(true);
+    expect(aff.showViewFull).toBe(true);
+    expect(aff.showPreparing).toBe(false);
+    expect(aff.renderStatus).toBe('ready');
+  });
+
+  it('DOCX đang chuyển đổi (pending/processing): chưa hiện nút xem, hiện trạng thái chuyển đổi', () => {
+    for (const renderStatus of ['pending', 'processing']) {
+      const aff = helpers.previewAffordance(docWith({ can_view_full: true }, {
+        original_filename: 'mau.docx',
+        mime_type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        render_status: renderStatus,
+        preview_status: 'ready'
+      }));
+      expect(aff.showPreview, renderStatus).toBe(false);
+      expect(aff.showViewFull, renderStatus).toBe(false);
+      expect(aff.showPreparing, renderStatus).toBe(true);
+      expect(aff.preparingKey, renderStatus).toBe('standardRenderPreparingShort');
+    }
+  });
+
+  it('DOCX chuyển đổi lỗi (failed): không nút xem/xem trước, không trạng thái đang chuẩn bị', () => {
+    const aff = helpers.previewAffordance(docWith({ can_view_full: true }, {
+      original_filename: 'mau.docx',
+      mime_type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      render_status: 'failed',
+      preview_status: 'ready'
+    }));
+    expect(aff.showPreview).toBe(false);
+    expect(aff.showViewFull).toBe(false);
+    expect(aff.showPreparing).toBe(false);
+  });
+
   it('ảnh: isImage=true (viewer ảnh cho chủ/admin, người khác chỉ thông tin)', () => {
     const aff = helpers.previewAffordance(docWith({}, {
       original_filename: 'anh.png', mime_type: 'image/png', preview_status: 'unsupported'
@@ -109,6 +152,8 @@ describe('previewAffordance — trạng thái nút theo preview_status × can_vi
 describe('previewErrorKey — xử lý theo mã ổn định, không parse message', () => {
   it('map đủ các mã lỗi', () => {
     expect(helpers.previewErrorKey(404, 'PREVIEW_NOT_READY')).toBe('previewNotReady');
+    expect(helpers.previewErrorKey(404, 'VIEW_NOT_READY')).toBe('standardRenderPreparing');
+    expect(helpers.previewErrorKey(422, 'RENDER_FAILED')).toBe('standardRenderFailed');
     expect(helpers.previewErrorKey(415, 'PREVIEW_UNSUPPORTED')).toBe('previewUnsupported');
     expect(helpers.previewErrorKey(415, null)).toBe('previewUnsupported');
     expect(helpers.previewErrorKey(403, 'PREVIEW_NOT_AVAILABLE')).toBe('previewNotAvailable');
@@ -117,6 +162,33 @@ describe('previewErrorKey — xử lý theo mã ổn định, không parse messa
     expect(helpers.previewErrorKey(404, null)).toBe('previewNotFound');
     expect(helpers.previewErrorKey(500, null)).toBe('previewLoadError');
     expect(helpers.previewErrorKey(0, null)).toBe('previewLoadError');
+  });
+});
+
+describe('DOCX render_status — thông báo viewer và toolbar', () => {
+  const docxDoc = (renderStatus: string) => docWith({ can_view_full: true, can_download: true }, {
+    original_filename: 'mau.docx',
+    mime_type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    render_status: renderStatus
+  });
+
+  it('previewStateKey ưu tiên trạng thái chuyển đổi DOCX', () => {
+    expect(helpers.previewStateKey(docxDoc('pending'))).toBe('standardRenderPreparing');
+    expect(helpers.previewStateKey(docxDoc('processing'))).toBe('standardRenderPreparing');
+    expect(helpers.previewStateKey(docxDoc('failed'))).toBe('standardRenderFailed');
+    expect(helpers.previewStateKey(docxDoc('ready'))).toBeNull();
+  });
+
+  it('toolbar: DOCX chưa ready ẩn in (/view chưa sẵn sàng) nhưng vẫn tải bản gốc; ready hiện cả hai', () => {
+    expect(helpers.viewerToolbar(docxDoc('processing'), 'full')).toEqual({ showDownload: true, showPrint: false });
+    expect(helpers.viewerToolbar(docxDoc('failed'), 'full')).toEqual({ showDownload: true, showPrint: false });
+    expect(helpers.viewerToolbar(docxDoc('ready'), 'full')).toEqual({ showDownload: true, showPrint: true });
+  });
+
+  it('viewer kiểm tra render_status trước khi gọi /view, /preview, /toc', () => {
+    const playgroundJs = readFileSync(new URL('../public/playground.js', import.meta.url), 'utf8');
+    expect(playgroundJs).toContain('fileRenderStateKey(doc.file)');
+    expect(playgroundJs).toContain('span.textContent = t(aff.preparingKey)');
   });
 });
 
