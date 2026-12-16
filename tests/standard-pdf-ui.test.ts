@@ -10,6 +10,9 @@ import '../public/playground.js';
 
 interface FileHelpers {
   canUploadStandardFile: (user: unknown) => boolean;
+  STANDARD_UPLOAD_ACCEPT: string;
+  isStandardUploadFile: (file: unknown) => boolean;
+  fileRenderStateKey: (file: unknown) => string | null;
   standardFilesPath: (code: unknown) => string;
   standardFileState: (result: unknown) => string;
   headerPdfAction: (state: unknown, doc: unknown) => string | null;
@@ -127,6 +130,48 @@ describe('headerPdfAction — nút PDF trên thẻ header trang chi tiết', () 
     expect(helpers.headerPdfAction('file-view', doc)).toBe('full');
   });
 
+  it('DOCX đã chuyển đổi xong (render_status=ready) -> full như PDF, không chặn theo mime_type', () => {
+    const doc = helpers.buildStandardFileDoc(filesPayload({}, {}, {
+      original_filename: 'TCVN-14552-1-2025.docx',
+      mime_type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      render_status: 'ready'
+    }));
+    expect(helpers.headerPdfAction('file-view', doc)).toBe('full');
+  });
+
+  it('DOCX đang chuyển đổi (pending/processing) -> preparing; lỗi chuyển đổi -> render-failed', () => {
+    for (const renderStatus of ['pending', 'processing']) {
+      const doc = helpers.buildStandardFileDoc(filesPayload({}, {}, {
+        original_filename: 'TCVN.docx',
+        mime_type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        render_status: renderStatus
+      }));
+      expect(helpers.headerPdfAction('file-view', doc), renderStatus).toBe('preparing');
+      expect(helpers.fileRenderStateKey((doc as Record<string, unknown>).file), renderStatus).toBe('standardRenderPreparing');
+    }
+    const failed = helpers.buildStandardFileDoc(filesPayload({}, {}, {
+      original_filename: 'TCVN.docx',
+      mime_type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      render_status: 'failed'
+    }));
+    expect(helpers.headerPdfAction('file-view', failed)).toBe('render-failed');
+    expect(helpers.fileRenderStateKey((failed as Record<string, unknown>).file)).toBe('standardRenderFailed');
+    // PDF thường render_status=null và DOCX ready: không có thông báo chuyển đổi
+    expect(helpers.fileRenderStateKey({ render_status: null })).toBeNull();
+    expect(helpers.fileRenderStateKey({ render_status: 'ready' })).toBeNull();
+    expect(helpers.fileRenderStateKey(null)).toBeNull();
+  });
+
+  it('DOCX chưa chuyển đổi xong + không xem toàn bộ -> ẩn nút header (chưa có preview)', () => {
+    const doc = helpers.buildStandardFileDoc(filesPayload({}, { can_view_full: false }, {
+      original_filename: 'TCVN.docx',
+      mime_type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      render_status: 'processing',
+      preview_status: 'ready'
+    }));
+    expect(helpers.headerPdfAction('file-noaccess', doc)).toBeNull();
+  });
+
   it('thấy file, không xem toàn bộ, bản xem trước sẵn sàng -> preview', () => {
     const doc = helpers.buildStandardFileDoc(filesPayload({}, { can_view_full: false }));
     expect(helpers.headerPdfAction('file-noaccess', doc)).toBe('preview');
@@ -183,9 +228,41 @@ describe('codeCheckWarningKey — chỉ not_found mới cảnh báo', () => {
   });
 });
 
+describe('isStandardUploadFile — file tiêu chuẩn nhận PDF hoặc DOCX', () => {
+  it('accept đúng chuỗi cho input file', () => {
+    expect(helpers.STANDARD_UPLOAD_ACCEPT).toBe(
+      '.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    );
+  });
+
+  it('nhận theo đuôi .pdf/.docx (không phân biệt hoa thường)', () => {
+    expect(helpers.isStandardUploadFile({ name: 'TCVN-9143.pdf', type: '' })).toBe(true);
+    expect(helpers.isStandardUploadFile({ name: 'TCVN-9143.DOCX', type: '' })).toBe(true);
+    expect(helpers.isStandardUploadFile({ name: 'TCVN-9143.docx', type: 'application/octet-stream' })).toBe(true);
+  });
+
+  it('nhận theo MIME PDF/DOCX khi tên không có đuôi rõ', () => {
+    expect(helpers.isStandardUploadFile({ name: 'TCVN-9143', type: 'application/pdf' })).toBe(true);
+    expect(helpers.isStandardUploadFile({
+      name: 'TCVN-9143',
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    })).toBe(true);
+  });
+
+  it('từ chối định dạng khác và đầu vào lạ', () => {
+    expect(helpers.isStandardUploadFile({ name: 'TCVN.doc', type: 'application/msword' })).toBe(false);
+    expect(helpers.isStandardUploadFile({ name: 'TCVN.xlsx', type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })).toBe(false);
+    expect(helpers.isStandardUploadFile({ name: 'TCVN.pdf.exe', type: 'application/octet-stream' })).toBe(false);
+    expect(helpers.isStandardUploadFile(null)).toBe(false);
+    expect(helpers.isStandardUploadFile(undefined)).toBe(false);
+    expect(helpers.isStandardUploadFile({})).toBe(false);
+  });
+});
+
 describe('standardUploadErrorKey — map mã ổn định, không parse message', () => {
   it('map đủ các trường hợp', () => {
-    expect(helpers.standardUploadErrorKey(400, 'STANDARD_FILE_MUST_BE_PDF')).toBe('standardFileMustPdf');
+    expect(helpers.standardUploadErrorKey(400, 'STANDARD_FILE_MUST_BE_PDF')).toBe('standardFileMustPdfOrDocx');
+    expect(helpers.standardUploadErrorKey(400, 'STANDARD_FILE_MUST_BE_PDF_OR_DOCX')).toBe('standardFileMustPdfOrDocx');
     expect(helpers.standardUploadErrorKey(400, 'INVALID_STANDARD_CODE')).toBe('standardCodeInvalid');
     expect(helpers.standardUploadErrorKey(400, 'FILE_TOO_LARGE')).toBe('standardFileTooLarge');
     expect(helpers.standardUploadErrorKey(413, null)).toBe('standardFileTooLarge');
@@ -209,7 +286,7 @@ describe('gắn DOM: mục file tiêu chuẩn trên trang chi tiết', () => {
     return playgroundJs.slice(from, to);
   };
 
-  it('index.html có mục file tiêu chuẩn + nút Xem PDF trên thẻ header + cache ?v=17', () => {
+  it('index.html có mục file tiêu chuẩn + nút Xem PDF trên thẻ header + cache ?v=23', () => {
     expect(indexHtml).toContain('id="detail-standard-file-section"');
     expect(indexHtml).toContain('id="detail-standard-file-body"');
     expect(indexHtml).toContain('id="detail-nopdf-note"');
@@ -218,8 +295,8 @@ describe('gắn DOM: mục file tiêu chuẩn trên trang chi tiết', () => {
     expect(hero).toContain('id="detail-view-pdf-btn"');
     expect(hero).toContain('data-i18n="standardFileView"');
     expect(hero).toContain('hidden');
-    expect(indexHtml).toContain('playground.css?v=22');
-    expect(indexHtml).toContain('playground.js?v=22');
+    expect(indexHtml).toContain('playground.css?v=23');
+    expect(indexHtml).toContain('playground.js?v=23');
   });
 
   it('renderDetailResult tải mục file; refreshElibAuth tải lại khi quyền đổi', () => {
@@ -229,22 +306,32 @@ describe('gắn DOM: mục file tiêu chuẩn trên trang chi tiết', () => {
   });
 
   it('tải file qua elibFetchJson + standardFilesPath; trạng thái suy bằng standardFileState', () => {
-    const loader = sliceBetween('async function loadStandardFiles(code, model, options = {})', 'function buildStandardCurrentFile');
+    const loader = sliceBetween('let standardFileCache = null', 'function buildStandardCurrentFile');
     expect(loader).toContain('elibFetchJson(standardFilesPath(cleanCode))');
     expect(loader).toContain('standardFileState(result)');
     // elib lỗi/cũ -> ẩn mục; chưa có file + không quyền tải lên -> ẩn mục
     expect(loader).toContain("state === 'unavailable'");
     expect(loader).toContain("state === 'no-file' && !canUpload");
+    // DOCX đang chuyển đổi: tự kiểm tra lại mỗi 3 giây, tối đa 20 lần,
+    // poll silent để không dựng lại DOM/mất dữ liệu đang nhập
+    expect(loader).toContain('STANDARD_RENDER_POLL_INTERVAL_MS = 3000');
+    expect(loader).toContain('STANDARD_RENDER_POLL_MAX_RETRIES = 20');
+    expect(loader).toContain('scheduleStandardRenderPoll(hasFile ? doc : null, model)');
+    expect(loader).toContain("{ force: true, silent: true }");
   });
 
   it('nút "Xem PDF" nằm trên thẻ header: mở viewer toàn bộ; section dưới không còn nút trùng', () => {
     const header = sliceBetween('function renderDetailHeaderPdfButton(state, doc)', 'function renderStandardFileSection');
     expect(header).toContain('headerPdfAction(state, doc)');
-    expect(header).toContain("t(action === 'full' ? 'standardFileView' : 'viewPreview')");
+    expect(header).toContain("'standardFileView'");
+    expect(header).toContain("'viewPreview'");
+    expect(header).toContain("'standardRenderPreparingShort'");
+    expect(header).toContain("'standardRenderFailedShort'");
+    expect(header).toContain("btn.disabled = action === 'preparing' || action === 'render-failed'");
     expect(header).toContain('void openDocViewer(doc, action)');
     expect(header).toContain('btn.hidden = true');
     // renderStandardFileSection gọi nút header ở cả đường ẩn lẫn hiện
-    const render = sliceBetween('function renderStandardFileSection(result, model)', 'function buildStandardCurrentFile');
+    const render = sliceBetween('function renderStandardFileSection(result, model, options = {})', 'function buildStandardCurrentFile');
     expect(render).toContain('renderDetailHeaderPdfButton(state, null)');
     expect(render).toContain('renderDetailHeaderPdfButton(state, doc)');
     // Section dưới: không còn nút xem toàn bộ trùng; giữ xem trước/thông báo/tải
@@ -258,6 +345,7 @@ describe('gắn DOM: mục file tiêu chuẩn trên trang chi tiết', () => {
     expect(current).toContain('void downloadFile(doc)');
     // Badge cảnh báo kiểm tra mã
     expect(current).toContain('codeCheckWarningKey(file)');
+    expect(current).toContain('fileRenderStateKey(file)');
   });
 
   it('lịch sử phiên bản: đánh dấu bản hiện hành, admin đặt lại bản cũ có confirm + PATCH', () => {
@@ -272,12 +360,15 @@ describe('gắn DOM: mục file tiêu chuẩn trên trang chi tiết', () => {
     expect(setter).toContain('JSON.stringify({ file_id: file.id })');
   });
 
-  it('ô tải lên: chỉ admin/internal, PDF-only, gửi standard_code + version_label, trùng file có bỏ qua/ghi đè', () => {
-    const render = sliceBetween('function renderStandardFileSection(result, model)', 'function buildStandardCurrentFile');
+  it('ô tải lên: chỉ admin/internal, PDF/DOCX, gửi standard_code + version_label, trùng file có bỏ qua/ghi đè', () => {
+    const render = sliceBetween('function renderStandardFileSection(result, model, options = {})', 'function buildStandardCurrentFile');
     expect(render).toContain('canUploadStandardFile(elibUser)');
     expect(render).toContain('buildStandardUploadBox(model)');
     const box = sliceBetween('function buildStandardUploadBox(model)', 'async function requestDetail');
-    expect(box).toContain("fileInput.accept = '.pdf,application/pdf'");
+    expect(box).toContain('fileInput.accept = STANDARD_UPLOAD_ACCEPT');
+    expect(playgroundJs).toContain("const STANDARD_UPLOAD_ACCEPT = '.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document'");
+    expect(box).toContain('isStandardUploadFile(file)');
+    expect(box).toContain("t('standardFileMustPdfOrDocx')");
     expect(box).toContain("formData.append('standard_code', code)");
     expect(box).toContain("formData.append('version_label', versionLabel)");
     expect(box).toContain("formData.append('status', 'published')");
@@ -294,7 +385,12 @@ describe('gắn DOM: mục file tiêu chuẩn trên trang chi tiết', () => {
       "standardFileUpload: 'Tải file tiêu chuẩn'", "standardFileUpload: 'Upload standard file'",
       "codeCheckNotFound: 'Chưa thấy mã chuẩn trong vài trang đầu'",
       "codeCheckNotFound: 'Standard code not found in the first pages'",
-      "standardSetCurrent: 'Đặt làm bản hiện hành'", "standardSetCurrent: 'Set as current version'"
+      "standardSetCurrent: 'Đặt làm bản hiện hành'", "standardSetCurrent: 'Set as current version'",
+      "standardFileMustPdfOrDocx: 'File tiêu chuẩn chỉ chấp nhận định dạng PDF hoặc DOCX.'",
+      "standardFileMustPdfOrDocx: 'Standard files must be PDF or DOCX.'",
+      "standardRenderPreparing: 'Đang chuyển đổi file DOCX sang PDF",
+      "standardRenderFailed: 'Không chuyển đổi được file DOCX sang PDF",
+      "standardFileChoose: 'File PDF/DOCX'", "standardFileChoose: 'PDF/DOCX file'"
     ]) {
       expect(playgroundJs, key).toContain(key);
     }

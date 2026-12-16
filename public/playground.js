@@ -400,25 +400,63 @@
   }
 
   /**
+   * File tiêu chuẩn DOCX được elib chuyển đổi (LibreOffice) sang PDF
+   * để xem trực tuyến: file.render_status là
+   * pending/processing/ready/failed. File PDF thường có
+   * render_status=null và xem được ngay như trước. Chỉ khi
+   * render_status là ready (hoặc null với PDF) thì /view, /preview
+   * và /toc mới trả bản PDF; /download luôn trả file gốc (DOCX).
+   */
+  function fileRenderStatus(file) {
+    const status = file?.render_status;
+    return typeof status === 'string' && status ? status : null;
+  }
+
+  function isFileRenderReady(file) {
+    const status = fileRenderStatus(file);
+    return status === null || status === 'ready';
+  }
+
+  function isFileRenderPreparing(file) {
+    const status = fileRenderStatus(file);
+    return status !== null && status !== 'ready' && status !== 'failed';
+  }
+
+  /** Khóa i18n cho trạng thái chuyển đổi DOCX -> PDF, null khi xem được. */
+  function fileRenderStateKey(file) {
+    const status = fileRenderStatus(file);
+    if (status === null || status === 'ready') return null;
+    return status === 'failed' ? 'standardRenderFailed' : 'standardRenderPreparing';
+  }
+
+  /**
    * Trạng thái nút xem trên thẻ file, suy từ trường API của elib
    * (snake_case: file.preview_status / preview_pages / page_count,
    * can_view_full ở cấp tài liệu — đúng response thật của elib).
    * - ready -> nút "Xem trước"; pending/processing -> "Đang chuẩn bị"
    *   (không bấm được); failed/unsupported -> không có nút xem trước.
    * - "Xem toàn bộ" chỉ khi can_view_full (chủ tài liệu + admin).
+   * - DOCX tiêu chuẩn còn đang chuyển đổi (render_status
+   *   pending/processing) hoặc chuyển đổi lỗi (failed): chưa hiện
+   *   nút xem/xem trước (elib sẽ trả 404 VIEW_NOT_READY / 422
+   *   RENDER_FAILED), chỉ hiện trạng thái đang chuyển đổi.
    */
   function previewAffordance(doc) {
     const file = doc?.file;
     const status = file?.preview_status ?? null;
     const kind = fileKindFromName(file?.original_filename, file?.mime_type);
+    const renderReady = isFileRenderReady(file);
+    const renderPreparing = isFileRenderPreparing(file);
     return {
-      showPreview: status === 'ready',
-      showPreparing: status === 'pending' || status === 'processing',
-      showViewFull: doc?.can_view_full === true,
+      showPreview: status === 'ready' && renderReady,
+      showPreparing: renderPreparing || (renderReady && (status === 'pending' || status === 'processing')),
+      preparingKey: renderPreparing ? 'standardRenderPreparingShort' : 'previewPreparing',
+      showViewFull: doc?.can_view_full === true && renderReady,
       isImage: kind === 'img',
       previewPages: Number.isInteger(file?.preview_pages) ? file.preview_pages : null,
       pageCount: Number.isInteger(file?.page_count) ? file.page_count : null,
-      previewStatus: status
+      previewStatus: status,
+      renderStatus: fileRenderStatus(file)
     };
   }
 
@@ -440,14 +478,16 @@
 
   /**
    * Nút tải/in trên thanh công cụ viewer: chỉ ở chế độ toàn bộ
-   * (full/image), tải cần can_download, in/mở bản gốc cần
-   * can_view_full. Chế độ xem trước luôn ẩn cả hai.
+   * (full/image), tải cần can_download, in/mở bản xem cần
+   * can_view_full. Chế độ xem trước luôn ẩn cả hai. DOCX chưa
+   * chuyển đổi xong thì ẩn nút in (/view chưa sẵn sàng) nhưng vẫn
+   * tải được file DOCX gốc qua /download nếu có quyền.
    */
   function viewerToolbar(doc, mode) {
     const full = mode === 'full' || mode === 'image';
     return {
       showDownload: full && doc?.can_download === true && elibDownloadPath(doc) !== null,
-      showPrint: full && doc?.can_view_full === true
+      showPrint: full && doc?.can_view_full === true && isFileRenderReady(doc?.file)
     };
   }
 
@@ -472,6 +512,11 @@
 
   /** Map mã lỗi ổn định của endpoint preview/view sang khóa i18n (không parse message). */
   function previewErrorKey(status, code) {
+    // DOCX tiêu chuẩn đang chuyển đổi / chuyển đổi lỗi (elib /view,
+    // /preview): 404 VIEW_NOT_READY khi pending/processing, 422
+    // RENDER_FAILED khi LibreOffice convert thất bại.
+    if (code === 'VIEW_NOT_READY') return 'standardRenderPreparing';
+    if (code === 'RENDER_FAILED') return 'standardRenderFailed';
     if (code === 'PREVIEW_NOT_READY') return 'previewNotReady';
     if (code === 'PREVIEW_UNSUPPORTED' || status === 415) return 'previewUnsupported';
     if (code === 'PREVIEW_NOT_AVAILABLE' || status === 403) return 'previewNotAvailable';
@@ -605,6 +650,10 @@
    */
   function previewStateKey(doc) {
     const file = doc?.file;
+    // DOCX chưa chuyển đổi xong: thông báo chuyển đổi rõ ràng hơn
+    // trạng thái preview chung (preview chỉ có sau khi render ready).
+    const renderKey = fileRenderStateKey(file);
+    if (renderKey) return renderKey;
     const status = file?.preview_status ?? null;
     if (status === 'pending' || status === 'processing') return 'previewPreparingLong';
     if (status === 'failed') return 'previewFailed';
@@ -673,6 +722,27 @@
     return user.role === 'admin' || user.userType === 'internal';
   }
 
+  /** Định dạng file tiêu chuẩn được tải lên: PDF gốc hoặc DOCX (elib chuyển sang PDF để xem). */
+  const STANDARD_UPLOAD_ACCEPT = '.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  const STANDARD_UPLOAD_MIME_TYPES = new Set([
+    'application/pdf',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  ]);
+
+  /**
+   * Kiểm tra phía client file tiêu chuẩn sắp tải lên: nhận đuôi
+   * .pdf/.docx hoặc MIME tương ứng (trình duyệt có khi không gửi
+   * MIME, có khi tên file không có đuôi rõ). Máy chủ elib vẫn là
+   * thẩm quyền kiểm tra nội dung thật.
+   */
+  function isStandardUploadFile(file) {
+    if (!file || typeof file !== 'object') return false;
+    const name = String(file.name || '').trim().toLowerCase();
+    if (name.endsWith('.pdf') || name.endsWith('.docx')) return true;
+    const mime = String(file.type || '').split(';')[0].trim().toLowerCase();
+    return STANDARD_UPLOAD_MIME_TYPES.has(mime);
+  }
+
   /** Đường dẫn elib (sau /api/elib) lấy file theo mã chuẩn như đang hiển thị. */
   function standardFilesPath(code) {
     return `/standards/${encodeURIComponent(String(code ?? '').trim())}/files`;
@@ -704,14 +774,25 @@
   /**
    * Hành động của nút PDF trên thẻ header trang chi tiết, suy từ
    * trạng thái file tiêu chuẩn (standardFileState) + doc hiện hành:
-   * - 'full': có file và được xem toàn bộ -> nút "Xem PDF".
+   * - 'full': có file và được xem toàn bộ -> nút "Xem PDF". Áp dụng
+   *   cho cả PDF thường (render_status=null) lẫn DOCX đã chuyển đổi
+   *   xong (render_status='ready'); không chặn theo mime_type.
+   * - 'preparing': DOCX đang chuyển đổi (render_status
+   *   pending/processing) -> nút hiện trạng thái, không bấm được,
+   *   tránh gọi /view nhận 404 VIEW_NOT_READY.
+   * - 'render-failed': DOCX chuyển đổi lỗi (render_status='failed')
+   *   -> nút hiện trạng thái lỗi, không bấm được.
    * - 'preview': thấy file nhưng không được xem toàn bộ, bản xem
    *   trước đã sẵn sàng -> nút "Xem trước".
    * - null: chưa có file / không thấy file / elib lỗi -> ẩn nút.
    */
   function headerPdfAction(state, doc) {
     if (!doc || typeof doc !== 'object') return null;
-    if (state === 'file-view') return 'full';
+    if (state === 'file-view') {
+      if (isFileRenderPreparing(doc.file)) return 'preparing';
+      if (fileRenderStatus(doc.file) === 'failed') return 'render-failed';
+      return 'full';
+    }
     if (state === 'file-noaccess' && previewAffordance(doc).showPreview) return 'preview';
     return null;
   }
@@ -746,7 +827,9 @@
 
   /** Map mã lỗi ổn định của upload file tiêu chuẩn sang khóa i18n. */
   function standardUploadErrorKey(status, code) {
-    if (code === 'STANDARD_FILE_MUST_BE_PDF') return 'standardFileMustPdf';
+    if (code === 'STANDARD_FILE_MUST_BE_PDF' || code === 'STANDARD_FILE_MUST_BE_PDF_OR_DOCX') {
+      return 'standardFileMustPdfOrDocx';
+    }
     if (code === 'INVALID_STANDARD_CODE') return 'standardCodeInvalid';
     if (code === 'FILE_TOO_LARGE' || status === 413) return 'standardFileTooLarge';
     if (status === 401) return 'standardUploadLoginRequired';
@@ -1004,12 +1087,18 @@
   /**
    * Chuẩn hóa phản hồi API mục lục thành trạng thái hiển thị cho người đọc:
    * - state='processing' -> hiện thông báo đang tạo và poll tối đa 2 lần.
+   * - DOCX đang chuyển đổi: /toc trả 404 VIEW_NOT_READY -> cũng coi
+   *   là processing để poll lại; render ready thì /toc trả mục lục
+   *   của bản PDF như file PDF thường, không chặn theo mime_type.
    * - displayable=true và có ít nhất 1 node -> ready (ẩn khi nodes rỗng,
    *   kể cả trường hợp admin lưu nodes: [] với effective_source='manual').
    * - Mọi trường hợp còn lại (failed/unsupported/not_enabled/partial/needs_ocr,
-   *   404/403/502/503/lỗi mạng) -> hidden lặng lẽ.
+   *   422 RENDER_FAILED, 404/403/502/503/lỗi mạng) -> hidden lặng lẽ.
    */
   function resolveTocViewState(result) {
+    if (result && typeof result === 'object' && result.errorCode === 'VIEW_NOT_READY') {
+      return { kind: 'processing' };
+    }
     if (!result || typeof result !== 'object' || result.status !== 200 || !result.payload || typeof result.payload !== 'object') {
       return { kind: 'hidden' };
     }
@@ -3261,7 +3350,7 @@
   }
 
   const uiHelpers = { computeSidebarCollapsed, computeAdminNavVisibility };
-  const fileHelpers = { fileKindFromName, needsLoginForDoc, formatFileSize, elibDownloadPath, elibPreviewPath, elibViewPath, previewAffordance, previewErrorKey, downloadAffordance, viewerToolbar, downloadErrorKey, filenameFromDisposition, endOfPreviewKind, previewStateKey, parseDocDeepLink, docDeepLinkHash, canChangeVisibility, visibilityErrorKey, normalizeContact, passwordPairErrorKey, validateRegistration, registerErrorKey, loginErrorKey, changePasswordErrorKey, adminErrorKey, isAdminUser, canSeeDebugTools, roleOptionsForUser, canUploadStandardFile, standardFilesPath, standardFileState, headerPdfAction, buildStandardFileDoc, codeCheckWarningKey, standardUploadErrorKey, summaryMatchesCode, buildSummaryDetail, resolveSummaryFallback, adminStandardPath, canEditStandardMetadata, parseIcsInput, formatIcsInput, normalizeDateInput, buildManualPrefill, buildManualSavePayload, manualSaveErrorKey, TOC_POLL_INTERVAL_MS, TOC_POLL_MAX_RETRIES, elibTocPath, resolveTocViewState, shouldPollToc, tocFooterKeys, buildTocTree, normalizeTocSearchText, filterTocTree, findActiveTocNodeId, tocNodeClickAction, createTocListDom, ADMIN_TOC_MAX_NODES, ADMIN_TOC_MAX_TITLE_LENGTH, ADMIN_TOC_MAX_NOTE_LENGTH, ADMIN_TOC_DEFAULT_LIMIT, canManageAdminTocs, adminTocsListPath, adminFileTocPath, adminTocActionRequest, adminTocTotalPages, canReextractToc, adminTocPreviewPath, validateAdminTocNodes, adminTocMoveNode, adminTocInsertNode, adminTocRemoveNode, adminTocErrorKey, formatAdminTocError, PDF_SEARCH_MIN_QUERY_LENGTH, PDF_SEARCH_MAX_RESULTS, PDF_SEARCH_SNIPPET_MAX_LENGTH, PDF_SEARCH_BATCH_SIZE, PDF_SEARCH_NO_TEXT_PROBE_PAGES, extractPageText, normalizeSearchTextWithMap, normalizeSearchQuery, mapRawRangeToItemRanges, buildMatchSnippet, searchPageText, createPdfSearchEngine, VIEWER_TEXT_SELECTABLE, resolveViewerTextLayerBehavior, applyTextLayerSelectability, isViewerPreviewOnly, shouldInterceptViewerFindShortcut, formatSearchCounter, computeTextLayerScale, createSearchResultsDom, applyHighlightsToTextDivs, createPdfViewerSearchSession };
+  const fileHelpers = { fileKindFromName, needsLoginForDoc, formatFileSize, elibDownloadPath, elibPreviewPath, elibViewPath, previewAffordance, previewErrorKey, downloadAffordance, viewerToolbar, downloadErrorKey, filenameFromDisposition, endOfPreviewKind, previewStateKey, parseDocDeepLink, docDeepLinkHash, canChangeVisibility, visibilityErrorKey, normalizeContact, passwordPairErrorKey, validateRegistration, registerErrorKey, loginErrorKey, changePasswordErrorKey, adminErrorKey, isAdminUser, canSeeDebugTools, roleOptionsForUser, canUploadStandardFile, STANDARD_UPLOAD_ACCEPT, isStandardUploadFile, fileRenderStatus, isFileRenderReady, isFileRenderPreparing, fileRenderStateKey, standardFilesPath, standardFileState, headerPdfAction, buildStandardFileDoc, codeCheckWarningKey, standardUploadErrorKey, summaryMatchesCode, buildSummaryDetail, resolveSummaryFallback, adminStandardPath, canEditStandardMetadata, parseIcsInput, formatIcsInput, normalizeDateInput, buildManualPrefill, buildManualSavePayload, manualSaveErrorKey, TOC_POLL_INTERVAL_MS, TOC_POLL_MAX_RETRIES, elibTocPath, resolveTocViewState, shouldPollToc, tocFooterKeys, buildTocTree, normalizeTocSearchText, filterTocTree, findActiveTocNodeId, tocNodeClickAction, createTocListDom, ADMIN_TOC_MAX_NODES, ADMIN_TOC_MAX_TITLE_LENGTH, ADMIN_TOC_MAX_NOTE_LENGTH, ADMIN_TOC_DEFAULT_LIMIT, canManageAdminTocs, adminTocsListPath, adminFileTocPath, adminTocActionRequest, adminTocTotalPages, canReextractToc, adminTocPreviewPath, validateAdminTocNodes, adminTocMoveNode, adminTocInsertNode, adminTocRemoveNode, adminTocErrorKey, formatAdminTocError, PDF_SEARCH_MIN_QUERY_LENGTH, PDF_SEARCH_MAX_RESULTS, PDF_SEARCH_SNIPPET_MAX_LENGTH, PDF_SEARCH_BATCH_SIZE, PDF_SEARCH_NO_TEXT_PROBE_PAGES, extractPageText, normalizeSearchTextWithMap, normalizeSearchQuery, mapRawRangeToItemRanges, buildMatchSnippet, searchPageText, createPdfSearchEngine, VIEWER_TEXT_SELECTABLE, resolveViewerTextLayerBehavior, applyTextLayerSelectability, isViewerPreviewOnly, shouldInterceptViewerFindShortcut, formatSearchCounter, computeTextLayerScale, createSearchResultsDom, applyHighlightsToTextDivs, createPdfViewerSearchSession };
 
   if (typeof document === 'undefined') {
     globalThis.__vsqiDetailModel = detailModel;
@@ -3315,9 +3404,9 @@
         lastChecked: 'Kiểm tra lần cuối', fromDb: 'Dữ liệu từ DB, có thể chưa đầy đủ',
         staleWarning: 'Bản ghi trong DB nội bộ đã quá {days} ngày chưa kiểm chứng lại với nguồn gốc — tình trạng hiệu lực có thể đã thay đổi.',
         searchIsoObp: 'Tìm trên ISO OBP', searchGoogle: 'Tìm trên Google',
-        noPdfNote: 'API hiện chỉ cung cấp metadata của tiêu chuẩn; chưa có file PDF để xem trực tuyến hoặc tải xuống trong hệ thống này.',
+        noPdfNote: 'API hiện chỉ cung cấp metadata của tiêu chuẩn; chưa có file PDF/DOCX để xem trực tuyến hoặc tải xuống trong hệ thống này.',
         fieldsTab: 'Thông tin', generalInfo: 'Thông tin chung', scope: 'Phạm vi áp dụng', related: 'Tài liệu liên quan', history: 'Lịch sử soát xét', sourceInfo: 'Thông tin nguồn',
-        previewTitle: 'Xem trước thông tin tài liệu', previewNote: 'Đây là bản tóm tắt thông tin của tiêu chuẩn. Thư viện chưa có file PDF cho tiêu chuẩn này; vui lòng xem tại nguồn gốc hoặc liên hệ quản trị thư viện để được hỗ trợ.',
+        previewTitle: 'Xem trước thông tin tài liệu', previewNote: 'Đây là bản tóm tắt thông tin của tiêu chuẩn. Thư viện chưa có file PDF/DOCX cho tiêu chuẩn này; vui lòng xem tại nguồn gốc hoặc liên hệ quản trị thư viện để được hỗ trợ.',
         libraryTitle: 'Thư viện cá nhân', librarySubtitle: 'Tài liệu đã lưu và đã xem gần đây trên trình duyệt này (lưu bằng localStorage, chưa đồng bộ theo tài khoản).',
         favorites: 'Tài liệu đã lưu', favEmptyTitle: 'Chưa có tài liệu đã lưu', favEmptyText: 'Dùng nút “Lưu vào My Library” ở trang chi tiết hoặc kết quả tìm kiếm.',
         recentlyViewed: 'Đã xem gần đây', clearRecent: 'Xóa lịch sử xem', recentEmptyTitle: 'Chưa xem tài liệu nào', recentEmptyText: 'Các tài liệu bạn mở sẽ xuất hiện tại đây.',
@@ -3379,10 +3468,10 @@
         visibilityUpdated: 'Đã đổi mức hiển thị.', visibilityLoginRequired: 'Vui lòng đăng nhập để đổi mức hiển thị.',
         visibilityForbidden: 'Bạn không có quyền đổi mức hiển thị của tài liệu này.', visibilityInvalid: 'Mức hiển thị không hợp lệ.',
         visibilityNotFound: 'Không tìm thấy tài liệu.', visibilityFailed: 'Không đổi được mức hiển thị. Vui lòng thử lại sau.',
-        standardFileTitle: 'File tiêu chuẩn', standardFileNone: 'Chưa có file PDF cho tiêu chuẩn này.',
+        standardFileTitle: 'File tiêu chuẩn', standardFileNone: 'Chưa có file PDF/DOCX cho tiêu chuẩn này.',
         standardFileView: 'Xem PDF', standardFileUpload: 'Tải file tiêu chuẩn',
-        standardFileUploadHint: 'Chỉ nhận file PDF (tối đa 200 MB). File chỉ hiển thị với người trong tổ chức.',
-        standardFileChoose: 'File PDF', standardVersionLabel: 'Nhãn phiên bản (tùy chọn)',
+        standardFileUploadHint: 'Chỉ nhận file PDF hoặc DOCX (tối đa 200 MB). File DOCX sẽ được chuyển đổi sang PDF để xem trực tuyến. File chỉ hiển thị với người trong tổ chức.',
+        standardFileChoose: 'File PDF/DOCX', standardVersionLabel: 'Nhãn phiên bản (tùy chọn)',
         standardVersionLabelPlaceholder: 'Ví dụ: Sửa đổi 1:2023',
         standardVersion: 'Phiên bản {n}', standardCurrentVersion: 'Bản hiện hành',
         standardSetCurrent: 'Đặt làm bản hiện hành', standardSetCurrentConfirm: 'Đặt phiên bản này làm bản hiện hành?',
@@ -3390,13 +3479,17 @@
         standardVersionHistory: 'Lịch sử phiên bản', standardUploadedAt: 'Tải lên {date}',
         codeCheckNotFound: 'Chưa thấy mã chuẩn trong vài trang đầu',
         standardUploadOk: 'Đã tải file tiêu chuẩn lên thành công.',
-        standardFileMustPdf: 'File tiêu chuẩn chỉ chấp nhận định dạng PDF.',
+        standardFileMustPdfOrDocx: 'File tiêu chuẩn chỉ chấp nhận định dạng PDF hoặc DOCX.',
+        standardRenderPreparing: 'Đang chuyển đổi file DOCX sang PDF để xem trực tuyến. Vui lòng chờ ít giây rồi thử lại.',
+        standardRenderPreparingShort: 'Đang chuyển đổi sang PDF',
+        standardRenderFailed: 'Không chuyển đổi được file DOCX sang PDF để xem trực tuyến.',
+        standardRenderFailedShort: 'Chuyển đổi thất bại',
         standardCodeInvalid: 'Mã tiêu chuẩn không hợp lệ. Vui lòng kiểm tra lại số hiệu tiêu chuẩn.',
         standardFileTooLarge: 'File vượt quá dung lượng tối đa cho phép.',
         standardUploadLoginRequired: 'Vui lòng đăng nhập để tải file tiêu chuẩn.',
         standardUploadForbidden: 'Chỉ quản trị viên hoặc người trong tổ chức mới tải được file tiêu chuẩn.',
         standardUploadFailed: 'Tải file tiêu chuẩn không thành công. Vui lòng thử lại sau.',
-        standardNeedFile: 'Vui lòng chọn file PDF để tải lên.', pagesUnit: 'trang',
+        standardNeedFile: 'Vui lòng chọn file PDF hoặc DOCX để tải lên.', pagesUnit: 'trang',
         summaryNote: 'Chưa tải được chi tiết từ nguồn — đang hiển thị thông tin tóm tắt',
         manualTitle: 'Nhập / sửa metadata (admin)', manualHint: 'Metadata nhập tay được lưu vào cơ sở dữ liệu tiêu chuẩn của thư viện (elib). Chỉ quản trị viên mới thấy mục này.',
         manualTitleVi: 'Tên tiếng Việt', manualTitleEn: 'Tên tiếng Anh', manualStatus: 'Tình trạng',
@@ -3623,9 +3716,9 @@
         lastChecked: 'Last verified', fromDb: 'Data from internal DB, may be incomplete',
         staleWarning: 'The internal DB record has not been re-verified against the source for over {days} days — its status may have changed.',
         searchIsoObp: 'Search on ISO OBP', searchGoogle: 'Search on Google',
-        noPdfNote: 'The API provides standard metadata only; there is no PDF to view or download in this system yet.',
+        noPdfNote: 'The API provides standard metadata only; there is no PDF/DOCX file to view or download in this system yet.',
         fieldsTab: 'Information', generalInfo: 'General information', scope: 'Scope', related: 'Related documents', history: 'Revision history', sourceInfo: 'Source information',
-        previewTitle: 'Document metadata preview', previewNote: 'This is a summary of the standard metadata. The library does not have a PDF file for this standard yet; please view it at the source or contact the library administrator for help.',
+        previewTitle: 'Document metadata preview', previewNote: 'This is a summary of the standard metadata. The library does not have a PDF/DOCX file for this standard yet; please view it at the source or contact the library administrator for help.',
         libraryTitle: 'My Library', librarySubtitle: 'Saved and recently viewed documents in this browser (localStorage, not synced per account).',
         favorites: 'Saved documents', favEmptyTitle: 'No saved documents yet', favEmptyText: 'Use “Save to My Library” on the detail page or in search results.',
         recentlyViewed: 'Recently viewed', clearRecent: 'Clear viewing history', recentEmptyTitle: 'Nothing viewed yet', recentEmptyText: 'Documents you open will appear here.',
@@ -3687,10 +3780,10 @@
         visibilityUpdated: 'Visibility updated.', visibilityLoginRequired: 'Please sign in to change visibility.',
         visibilityForbidden: 'You do not have permission to change this document\'s visibility.', visibilityInvalid: 'Invalid visibility value.',
         visibilityNotFound: 'Document not found.', visibilityFailed: 'Could not change visibility. Please try again later.',
-        standardFileTitle: 'Standard file', standardFileNone: 'No PDF file for this standard yet.',
+        standardFileTitle: 'Standard file', standardFileNone: 'No PDF/DOCX file for this standard yet.',
         standardFileView: 'View PDF', standardFileUpload: 'Upload standard file',
-        standardFileUploadHint: 'PDF only (max 200 MB). The file is visible to organization members only.',
-        standardFileChoose: 'PDF file', standardVersionLabel: 'Version label (optional)',
+        standardFileUploadHint: 'PDF or DOCX only (max 200 MB). DOCX files are converted to PDF for online viewing. The file is visible to organization members only.',
+        standardFileChoose: 'PDF/DOCX file', standardVersionLabel: 'Version label (optional)',
         standardVersionLabelPlaceholder: 'e.g. Amendment 1:2023',
         standardVersion: 'Version {n}', standardCurrentVersion: 'Current version',
         standardSetCurrent: 'Set as current version', standardSetCurrentConfirm: 'Set this version as the current version?',
@@ -3698,13 +3791,17 @@
         standardVersionHistory: 'Version history', standardUploadedAt: 'Uploaded {date}',
         codeCheckNotFound: 'Standard code not found in the first pages',
         standardUploadOk: 'Standard file uploaded successfully.',
-        standardFileMustPdf: 'Standard files must be PDF.',
+        standardFileMustPdfOrDocx: 'Standard files must be PDF or DOCX.',
+        standardRenderPreparing: 'Converting the DOCX file to PDF for online viewing. Please wait a few seconds and try again.',
+        standardRenderPreparingShort: 'Converting to PDF',
+        standardRenderFailed: 'Could not convert the DOCX file to PDF for online viewing.',
+        standardRenderFailedShort: 'Conversion failed',
         standardCodeInvalid: 'Invalid standard code. Please check the standard number.',
         standardFileTooLarge: 'The file exceeds the maximum allowed size.',
         standardUploadLoginRequired: 'Please sign in to upload a standard file.',
         standardUploadForbidden: 'Only admins or organization members can upload standard files.',
         standardUploadFailed: 'Standard file upload failed. Please try again later.',
-        standardNeedFile: 'Please choose a PDF file to upload.', pagesUnit: 'pages',
+        standardNeedFile: 'Please choose a PDF or DOCX file to upload.', pagesUnit: 'pages',
         summaryNote: 'Could not load details from the source — showing summary information',
         manualTitle: 'Edit metadata (admin)', manualHint: 'Manually entered metadata is stored in the library standards database (elib). Only administrators see this section.',
         manualTitleVi: 'Vietnamese title', manualTitleEn: 'English title', manualStatus: 'Status',
@@ -4469,7 +4566,7 @@
       } else if (aff.showPreparing) {
         const span = document.createElement('span');
         span.className = 'preview-preparing';
-        span.textContent = t('previewPreparing');
+        span.textContent = t(aff.preparingKey);
         container.append(span);
       }
       if (aff.showViewFull) {
@@ -5009,6 +5106,15 @@
       statusEl.hidden = false;
       statusEl.classList.remove('viewer-error');
 
+      // DOCX chưa chuyển đổi xong (render_status pending/processing/
+      // failed): hiện thông báo rõ ngay trong viewer, không gọi
+      // /view, /preview hay /toc (elib sẽ trả VIEW_NOT_READY /
+      // RENDER_FAILED). Nút tải bản gốc DOCX vẫn giữ theo quyền.
+      const renderKey = mode === 'image' ? null : fileRenderStateKey(doc.file);
+      if (renderKey) {
+        statusEl.textContent = t(renderKey);
+        return;
+      }
       // Trạng thái không có preview (pending/failed/unsupported/1 trang):
       // hiện thông báo rõ ngay trong viewer, không gọi endpoint, không lỗi trống.
       if (mode === 'preview') {
@@ -5946,29 +6052,74 @@
     // vẫn dùng bình thường (cùng mẫu graceful như mục trang chủ).
     let standardFileCache = null; // { key, code, model, result }
     let standardFileSeq = 0;
+    // DOCX vừa tải lên cần vài giây để LibreOffice chuyển sang PDF:
+    // tự tải lại mục file mỗi 3 giây (tối đa 20 lần) tới khi
+    // render_status thành ready/failed, không bắt người dùng F5.
+    const STANDARD_RENDER_POLL_INTERVAL_MS = 3000;
+    const STANDARD_RENDER_POLL_MAX_RETRIES = 20;
+    let standardRenderPollTimer = null;
+    let standardRenderPollKey = null;
+    let standardRenderPollAttempts = 0;
 
     function standardFileCacheKey(code) {
       return `${code}::${elibUser?.id || 'anon'}`;
+    }
+
+    function clearStandardRenderPoll() {
+      if (standardRenderPollTimer) clearTimeout(standardRenderPollTimer);
+      standardRenderPollTimer = null;
+      standardRenderPollKey = null;
+      standardRenderPollAttempts = 0;
+    }
+
+    function scheduleStandardRenderPoll(doc, model) {
+      const code = model?.header?.code || standardFileCache?.code || '';
+      if (!code || !doc || !isFileRenderPreparing(doc.file)) {
+        clearStandardRenderPoll();
+        return;
+      }
+      const pollKey = `${standardFileCacheKey(code)}::${doc.file?.id || doc.id || ''}`;
+      if (standardRenderPollKey !== pollKey) {
+        standardRenderPollKey = pollKey;
+        standardRenderPollAttempts = 0;
+      }
+      if (standardRenderPollTimer || standardRenderPollAttempts >= STANDARD_RENDER_POLL_MAX_RETRIES) return;
+      standardRenderPollAttempts += 1;
+      standardRenderPollTimer = setTimeout(() => {
+        standardRenderPollTimer = null;
+        // Đã rời trang chi tiết hoặc chuyển tiêu chuẩn khác: dừng.
+        if ($('#view-detail')?.hidden) { clearStandardRenderPoll(); return; }
+        if (standardFileCache?.code !== code) { clearStandardRenderPoll(); return; }
+        void loadStandardFiles(code, model, { force: true, silent: true });
+      }, STANDARD_RENDER_POLL_INTERVAL_MS);
     }
 
     async function loadStandardFiles(code, model, options = {}) {
       const section = $('#detail-standard-file-section');
       if (!section) return;
       const cleanCode = String(code || '').trim();
-      if (!cleanCode) { section.hidden = true; renderDetailHeaderPdfButton('unavailable', null); return; }
+      if (!cleanCode) {
+        clearStandardRenderPoll();
+        section.hidden = true;
+        renderDetailHeaderPdfButton('unavailable', null);
+        return;
+      }
       const key = standardFileCacheKey(cleanCode);
       if (!options.force && standardFileCache?.key === key) {
         renderStandardFileSection(standardFileCache.result, model || standardFileCache.model);
         return;
       }
-      // Tránh nháy file của tiêu chuẩn trước trong lúc chờ tải.
-      section.hidden = true;
-      renderDetailHeaderPdfButton('unavailable', null);
+      if (!options.silent) {
+        // Tránh nháy file của tiêu chuẩn trước trong lúc chờ tải.
+        // Poll render_status dùng silent để mục file không nhấp nháy.
+        section.hidden = true;
+        renderDetailHeaderPdfButton('unavailable', null);
+      }
       const seq = ++standardFileSeq;
       const result = await elibFetchJson(standardFilesPath(cleanCode));
       if (seq !== standardFileSeq) return; // đã chuyển sang tiêu chuẩn khác
       standardFileCache = { key, code: cleanCode, model, result };
-      renderStandardFileSection(result, model);
+      renderStandardFileSection(result, model, { silent: options.silent === true });
     }
 
     /** Đăng nhập/đăng xuất xong: quyền xem/tải lên đổi -> tải lại mục file. */
@@ -5983,7 +6134,9 @@
     /**
      * Nút "Xem PDF" trên thẻ header trang chi tiết: chỉ hiện khi có
      * file tiêu chuẩn và người dùng được xem (toàn bộ -> "Xem PDF",
-     * chỉ xem trước -> "Xem trước"); mọi trạng thái khác ẩn hẳn.
+     * chỉ xem trước -> "Xem trước"). DOCX đang chuyển đổi/lỗi chuyển
+     * đổi: nút vẫn hiện với nhãn trạng thái nhưng bị khóa, không gọi
+     * /view khi elib chưa sẵn sàng. Mọi trạng thái khác ẩn hẳn.
      */
     function renderDetailHeaderPdfButton(state, doc) {
       const btn = $('#detail-view-pdf-btn');
@@ -5991,16 +6144,25 @@
       const action = headerPdfAction(state, doc);
       if (!action || !doc) {
         btn.hidden = true;
+        btn.disabled = false;
         btn.onclick = null;
         return;
       }
       const label = btn.querySelector('[data-i18n]');
-      if (label) label.textContent = t(action === 'full' ? 'standardFileView' : 'viewPreview');
+      const labelKey = action === 'full'
+        ? 'standardFileView'
+        : action === 'preview'
+          ? 'viewPreview'
+          : action === 'preparing'
+            ? 'standardRenderPreparingShort'
+            : 'standardRenderFailedShort';
+      if (label) label.textContent = t(labelKey);
       btn.hidden = false;
-      btn.onclick = () => void openDocViewer(doc, action);
+      btn.disabled = action === 'preparing' || action === 'render-failed';
+      btn.onclick = btn.disabled ? null : () => void openDocViewer(doc, action);
     }
 
-    function renderStandardFileSection(result, model) {
+    function renderStandardFileSection(result, model, options = {}) {
       const section = $('#detail-standard-file-section');
       const body = $('#detail-standard-file-body');
       const note = $('#detail-nopdf-note');
@@ -6009,20 +6171,30 @@
       const canUpload = canUploadStandardFile(elibUser);
       const doc = buildStandardFileDoc(result?.payload);
       const hasFile = state === 'file-view' || state === 'file-noaccess';
-      // Đã có file thì câu "chưa có file PDF" không còn đúng nữa.
+      // Đã có file thì câu "chưa có file PDF/DOCX" không còn đúng nữa.
       if (note) note.hidden = hasFile;
       // Chưa có file mà cũng không có quyền tải lên (ẩn danh/external)
       // thì ẩn mục: elib trả document=null cả khi có file mà không
       // được thấy, hiện "chưa có file" sẽ gây hiểu nhầm.
       if (state === 'unavailable' || (state === 'no-file' && !canUpload)) {
+        clearStandardRenderPoll();
         section.hidden = true;
         body.replaceChildren();
         renderDetailHeaderPdfButton(state, null);
         return;
       }
+      // Poll trong lúc DOCX còn đang chuyển đổi: giữ nguyên DOM hiện
+      // tại (tránh mất file/nhãn đang nhập ở ô tải lên), chỉ hẹn lần
+      // kiểm tra tiếp theo. Khi ready/failed mới dựng lại giao diện.
+      if (options.silent && hasFile && doc && isFileRenderPreparing(doc.file)
+        && !section.hidden && body.childElementCount > 0) {
+        scheduleStandardRenderPoll(doc, model);
+        return;
+      }
       section.hidden = false;
       body.replaceChildren();
       renderDetailHeaderPdfButton(state, doc);
+      scheduleStandardRenderPoll(hasFile ? doc : null, model);
       if (hasFile && doc) {
         rememberDoc(doc);
         body.append(buildStandardCurrentFile(doc, state));
@@ -6068,6 +6240,15 @@
         badge.textContent = t(warningKey);
         info.append(badge);
       }
+      // DOCX đang chuyển đổi / chuyển đổi lỗi: badge trạng thái rõ
+      // ràng; ready hoặc PDF thường thì không hiện gì thêm.
+      const renderKey = fileRenderStateKey(file);
+      if (renderKey) {
+        const badge = document.createElement('span');
+        badge.className = 'badge badge-warning';
+        badge.textContent = t(renderKey);
+        info.append(badge);
+      }
       wrap.append(info);
 
       const actions = document.createElement('div');
@@ -6086,6 +6267,11 @@
           previewBtn.textContent = t('viewPreview');
           previewBtn.addEventListener('click', () => void openDocViewer(doc, 'preview'));
           actions.append(previewBtn);
+        } else if (aff.showPreparing) {
+          const preparing = document.createElement('span');
+          preparing.className = 'standard-file-noaccess';
+          preparing.textContent = t(aff.preparingKey);
+          actions.append(preparing);
         } else {
           const noAccess = document.createElement('span');
           noAccess.className = 'standard-file-noaccess';
@@ -6144,6 +6330,13 @@
           const badge = document.createElement('span');
           badge.className = 'badge badge-warning';
           badge.textContent = t(warningKey);
+          row.append(badge);
+        }
+        const renderKey = fileRenderStateKey(file);
+        if (renderKey) {
+          const badge = document.createElement('span');
+          badge.className = 'badge badge-warning';
+          badge.textContent = t(renderKey);
           row.append(badge);
         }
         if (isCurrent) {
@@ -6205,7 +6398,7 @@
       fileLabel.textContent = t('standardFileChoose');
       const fileInput = document.createElement('input');
       fileInput.type = 'file';
-      fileInput.accept = '.pdf,application/pdf';
+      fileInput.accept = STANDARD_UPLOAD_ACCEPT;
       fileInput.className = 'standard-upload-file';
       fileField.append(fileLabel, fileInput);
       box.append(fileField);
@@ -6283,9 +6476,9 @@
         errorBox.textContent = t('standardNeedFile');
         return;
       }
-      if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
+      if (!isStandardUploadFile(file)) {
         errorBox.hidden = false;
-        errorBox.textContent = t('standardFileMustPdf');
+        errorBox.textContent = t('standardFileMustPdfOrDocx');
         return;
       }
       const code = model?.header?.code || '';
