@@ -318,6 +318,23 @@ describe('resolveTocViewState / shouldPollToc / tocFooterKeys — xử lý đủ
     expect(helpers.shouldPollToc(state, 3)).toBe(false);
   });
 
+  it('DOCX đang chuyển đổi: /toc trả 404 VIEW_NOT_READY -> processing để poll lại; 422 RENDER_FAILED -> hidden', () => {
+    const preparing = helpers.resolveTocViewState({
+      status: 404,
+      errorCode: 'VIEW_NOT_READY',
+      payload: { error: { code: 'VIEW_NOT_READY' } }
+    });
+    expect(preparing.kind).toBe('processing');
+    expect(helpers.shouldPollToc(preparing, 0)).toBe(true);
+
+    const failed = helpers.resolveTocViewState({
+      status: 422,
+      errorCode: 'RENDER_FAILED',
+      payload: { error: { code: 'RENDER_FAILED' } }
+    });
+    expect(failed.kind).toBe('hidden');
+  });
+
   it('displayable=false (failed, unsupported, not_enabled, partial, needs_ocr) -> hidden lặng lẽ', () => {
     for (const [stateName, statusName] of [
       ['failed', 'failed'],
