@@ -127,6 +127,13 @@ describe('debug UI, Raw JSON, Thông tin nguồn và inspector đã bị gỡ kh
     expect(header).toContain('renderDebugTools()');
   });
 
+  it('renderRaw không văng lỗi khi panel Raw JSON đã bị gỡ (search/detail không kẹt loading)', () => {
+    expect(indexHtml).not.toContain('id="search-raw-json"');
+    expect(indexHtml).not.toContain('id="detail-raw-json"');
+    const renderRaw = sliceBetween('function renderRaw(kind, raw)', 'async function fetchApi(path)');
+    expect(renderRaw).toContain('if (!box) return;');
+  });
+
   it('updateInspector luôn giữ inspector ẩn', () => {
     const inspector = sliceBetween('function updateInspector(kind, result)', '// ---- localStorage');
     expect(inspector).toContain('box.hidden = true;');
@@ -144,8 +151,8 @@ describe('debug UI, Raw JSON, Thông tin nguồn và inspector đã bị gỡ kh
     expect(indexHtml).not.toContain('id="heroCardBg"');
   });
 
-  it('cache-bust asset playground lên ?v=24', () => {
-    expect(indexHtml).toContain('playground.css?v=24');
-    expect(indexHtml).toContain('playground.js?v=24');
+  it('cache-bust asset playground lên ?v=25', () => {
+    expect(indexHtml).toContain('playground.css?v=25');
+    expect(indexHtml).toContain('playground.js?v=25');
   });
 });

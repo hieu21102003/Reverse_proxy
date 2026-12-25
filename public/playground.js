@@ -4095,7 +4095,11 @@
       return output + escapeHtml(raw.slice(lastIndex));
     }
 
-    function renderRaw(kind, raw) { $(`#${kind}-raw-json`).innerHTML = highlightJson(raw || ''); }
+    function renderRaw(kind, raw) {
+      const box = $(`#${kind}-raw-json`);
+      if (!box) return;
+      box.innerHTML = highlightJson(raw || '');
+    }
 
     async function fetchApi(path) {
       const started = performance.now();
