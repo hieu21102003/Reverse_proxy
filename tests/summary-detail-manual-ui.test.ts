@@ -300,8 +300,8 @@ describe('gắn DOM: trang tóm tắt + form nhập tay', () => {
     expect(indexHtml).toContain('id="detail-summary-note"');
     expect(indexHtml).toContain('id="detail-manual-section"');
     expect(indexHtml).toContain('id="detail-manual-body"');
-    expect(indexHtml).toContain('playground.css?v=23');
-    expect(indexHtml).toContain('playground.js?v=23');
+    expect(indexHtml).toContain('playground.css?v=24');
+    expect(indexHtml).toContain('playground.js?v=24');
   });
 
   it('bấm kết quả tìm kiếm/thư viện truyền cả record làm tóm tắt; quan hệ/lịch sử thì không', () => {

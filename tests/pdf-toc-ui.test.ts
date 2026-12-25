@@ -537,8 +537,8 @@ describe('gắn DOM & hợp đồng tĩnh P2', () => {
     ]) {
       expect(indexHtml, id).toContain(`id="${id}"`);
     }
-    expect(indexHtml).toContain('playground.css?v=23');
-    expect(indexHtml).toContain('playground.js?v=23');
+    expect(indexHtml).toContain('playground.css?v=24');
+    expect(indexHtml).toContain('playground.js?v=24');
   });
 
   it('playground.css có drawer mobile dưới toolbar và style mục khóa/đang đọc', () => {

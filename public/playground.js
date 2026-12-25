@@ -3680,7 +3680,9 @@
         elibDropHint: 'Kéo thả file vào đây hoặc bấm để chọn từ máy tính',
         elibDropChange: 'Bấm hoặc kéo file khác để thay thế',
         browseStandards: 'Tra cứu tiêu chuẩn',
-        activeFilters: '{n} bộ lọc'
+        activeFilters: '{n} bộ lọc',
+        subtopics: 'chuyên đề',
+        exploreCategory: 'Khám phá danh mục'
       },
       en: {
         navHome: 'Home', navSearch: 'Search', navCategories: 'Categories', navDocuments: 'Documents', navLibrary: 'My Library',
@@ -3992,7 +3994,9 @@
         elibDropHint: 'Drag & drop a file here, or click to browse',
         elibDropChange: 'Click or drag another file to replace',
         browseStandards: 'Browse standards',
-        activeFilters: '{n} active'
+        activeFilters: '{n} active',
+        subtopics: 'topics',
+        exploreCategory: 'Explore category'
       }
     };
     const t = (key, vars = {}) => {
@@ -4002,35 +4006,53 @@
     };
 
     const CATEGORIES = [
-      { id: 'CAT01', vi: 'Hạ tầng đường sắt', en: 'Railway Infrastructure', query: 'hạ tầng đường sắt', subs: [
+      { id: 'CAT01', num: '01', vi: 'Hạ tầng đường sắt', en: 'Railway Infrastructure', query: 'hạ tầng đường sắt',
+        descVi: 'Thiết kế, thi công, bảo trì và an toàn kết cấu hạ tầng tuyến.',
+        descEn: 'Design, construction, maintenance, and safety of railway infrastructure.',
+        subs: [
         { vi: 'Thiết kế hạ tầng', en: 'Infrastructure Design', query: 'thiết kế hạ tầng đường sắt' },
         { vi: 'Xây dựng và thi công', en: 'Construction', query: 'thi công đường sắt' },
         { vi: 'Bảo trì và quản lý tài sản', en: 'Asset Management', query: 'bảo trì đường sắt' },
         { vi: 'An toàn đường sắt', en: 'Railway Safety', query: 'an toàn đường sắt' },
         { vi: 'Công trình đặc biệt', en: 'Special Structures', query: 'cầu đường sắt' }
       ] },
-      { id: 'CAT02', vi: 'Hệ thống đường sắt', en: 'Railway Systems', query: 'hệ thống đường sắt', subs: [
+      { id: 'CAT02', num: '02', vi: 'Hệ thống đường sắt', en: 'Railway Systems', query: 'hệ thống đường sắt',
+        descVi: 'Tín hiệu điều khiển, cấp điện sức kéo, đầu máy toa xe và vận hành.',
+        descEn: 'Signalling, electrification, rolling stock, and railway operations.',
+        subs: [
         { vi: 'Tín hiệu và điều khiển', en: 'Signalling & Control', query: 'tín hiệu đường sắt' },
         { vi: 'Điện khí hóa', en: 'Electrification', query: 'điện khí hóa đường sắt' },
         { vi: 'Đầu máy toa xe', en: 'Rolling Stock', query: 'toa xe đường sắt' },
         { vi: 'Vận hành khai thác', en: 'Operations', query: 'khai thác đường sắt' }
       ] },
-      { id: 'CAT03', vi: 'Công nghệ số', en: 'Digital Engineering', query: 'công nghệ số', subs: [
+      { id: 'CAT03', num: '03', vi: 'Công nghệ số', en: 'Digital Engineering', query: 'công nghệ số',
+        descVi: 'Mô hình thông tin công trình BIM và chuyển đổi số ngành đường sắt.',
+        descEn: 'Building Information Modelling (BIM) and railway digital transformation.',
+        subs: [
         { vi: 'BIM', en: 'BIM', query: 'BIM' },
         { vi: 'Mô hình thông tin', en: 'Information Modelling', query: 'mô hình thông tin' },
         { vi: 'Chuyển đổi số', en: 'Digital Transformation', query: 'chuyển đổi số' }
       ] },
-      { id: 'CAT04', vi: 'Quy hoạch giao thông', en: 'Transport Planning', query: 'quy hoạch giao thông', subs: [
+      { id: 'CAT04', num: '04', vi: 'Quy hoạch giao thông', en: 'Transport Planning', query: 'quy hoạch giao thông',
+        descVi: 'Quy hoạch mạng lưới đường sắt, phát triển đô thị TOD và giao thông công cộng.',
+        descEn: 'Rail network planning, Transit-Oriented Development, and urban mobility.',
+        subs: [
         { vi: 'Quy hoạch đường sắt', en: 'Railway Planning', query: 'quy hoạch đường sắt' },
         { vi: 'TOD', en: 'TOD', query: 'TOD' },
         { vi: 'Giao thông đô thị', en: 'Urban Transport', query: 'giao thông đô thị' }
       ] },
-      { id: 'CAT05', vi: 'Tiêu chuẩn & Quy chuẩn', en: 'Standards & Regulations', query: 'tiêu chuẩn', subs: [
+      { id: 'CAT05', num: '05', vi: 'Tiêu chuẩn & Quy chuẩn', en: 'Standards & Regulations', query: 'tiêu chuẩn',
+        descVi: 'Hệ thống TCVN, QCVN và tiêu chuẩn quốc tế ISO, IEC, EN chuyên ngành.',
+        descEn: 'National TCVN/QCVN regulations and international ISO, IEC, EN standards.',
+        subs: [
         { vi: 'Tiêu chuẩn quốc gia', en: 'National Standards', query: 'TCVN' },
         { vi: 'Quy chuẩn quốc gia', en: 'National Regulations', query: 'QCVN' },
         { vi: 'Tiêu chuẩn quốc tế', en: 'International Standards', query: 'ISO' }
       ] },
-      { id: 'CAT06', vi: 'Nghiên cứu & Phát triển', en: 'Research & Development', query: 'nghiên cứu', subs: [
+      { id: 'CAT06', num: '06', vi: 'Nghiên cứu & Phát triển', en: 'Research & Development', query: 'nghiên cứu',
+        descVi: 'Đề tài nghiên cứu khoa học, báo cáo kỹ thuật và giải pháp đổi mới sáng tạo.',
+        descEn: 'Scientific research, technical reports, and innovation publications.',
+        subs: [
         { vi: 'Nghiên cứu khoa học', en: 'Scientific Research', query: 'nghiên cứu khoa học' },
         { vi: 'Báo cáo kỹ thuật', en: 'Technical Reports', query: 'báo cáo kỹ thuật' },
         { vi: 'Đổi mới sáng tạo', en: 'Innovation', query: 'sáng tạo' }
@@ -4097,16 +4119,7 @@
     function updateInspector(kind, result) {
       const box = $(`#${kind}-inspector`);
       if (!box) return;
-      // Debug inspector chỉ hiện với admin đang hoạt động.
-      box.hidden = !(elibAuthStatus === 'ok' && canSeeDebugTools(elibUser));
-      $(`#${kind}-timestamp`).textContent = result.timestamp;
-      $(`#${kind}-request-url`).textContent = result.url;
-      const statusEl = $(`#${kind}-http-status`);
-      statusEl.textContent = result.status === null ? 'Network error' : `${result.status} ${result.statusText}`;
-      const ok = Boolean(result.status && result.status >= 200 && result.status < 300);
-      statusEl.classList.toggle('is-ok', ok);
-      statusEl.classList.toggle('is-err', !ok);
-      $(`#${kind}-response-time`).textContent = `${result.duration.toFixed(1)} ms`;
+      box.hidden = true;
     }
 
     // ---- localStorage: favorites + recently viewed ----
@@ -5413,40 +5426,73 @@
         const card = document.createElement('article');
         card.className = 'category-card';
         card.dataset.cat = cat.id;
-        const banner = document.createElement('div');
-        banner.className = 'category-banner';
-        const catId = document.createElement('span');
-        catId.textContent = cat.id;
-        banner.append(catId, iconSvg(cat.id, 26));
-        const body = document.createElement('div');
-        body.className = 'category-body';
+
+        const head = document.createElement('div');
+        head.className = 'category-head';
+
+        const headTop = document.createElement('div');
+        headTop.className = 'category-head-top';
+
+        const iconBox = document.createElement('span');
+        iconBox.className = 'category-icon-box';
+        iconBox.append(iconSvg(cat.id, 22));
+
+        const headMeta = document.createElement('div');
+        headMeta.className = 'category-head-meta';
+        const num = document.createElement('span');
+        num.className = 'category-num';
+        num.textContent = cat.num;
+        const count = document.createElement('span');
+        count.className = 'category-count is-topics';
+        count.dataset.catCount = cat.id;
+        count.textContent = `${cat.subs.length} ${t('subtopics')}`;
+        headMeta.append(num, count);
+
+        headTop.append(iconBox, headMeta);
+
         const h3 = document.createElement('h3');
         h3.textContent = currentLang === 'en' ? cat.en : cat.vi;
         const en = document.createElement('p');
         en.className = 'category-en';
         en.textContent = currentLang === 'en' ? cat.vi : cat.en;
-        const count = document.createElement('span');
-        count.className = 'category-count';
-        count.dataset.catCount = cat.id;
-        count.textContent = t('loading');
+        const desc = document.createElement('p');
+        desc.className = 'category-desc';
+        desc.textContent = currentLang === 'en' ? cat.descEn : cat.descVi;
+
+        head.append(headTop, h3, en, desc);
+
+        const body = document.createElement('div');
+        body.className = 'category-body';
         const subs = document.createElement('ul');
         subs.className = 'category-subs';
         for (const sub of cat.subs) {
           const li = document.createElement('li');
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.textContent = `${currentLang === 'en' ? sub.en : sub.vi} ›`;
+          btn.className = 'category-sub-chip';
+          btn.textContent = currentLang === 'en' ? sub.en : sub.vi;
           btn.addEventListener('click', () => goSearch(sub.query));
           li.append(btn);
           subs.append(li);
         }
+        body.append(subs);
+
+        const foot = document.createElement('div');
+        foot.className = 'category-foot';
         const open = document.createElement('button');
         open.type = 'button';
-        open.className = 'button button-secondary button-small category-open';
-        open.textContent = t('openCategory');
+        open.className = 'category-open';
+        const openLabel = document.createElement('span');
+        openLabel.textContent = t('exploreCategory');
+        const openArrow = document.createElement('span');
+        openArrow.className = 'category-open-arrow';
+        openArrow.setAttribute('aria-hidden', 'true');
+        openArrow.textContent = '→';
+        open.append(openLabel, openArrow);
         open.addEventListener('click', () => goSearch(cat.query));
-        body.append(h3, en, count, subs, open);
-        card.append(banner, body);
+        foot.append(open);
+
+        card.append(head, body, foot);
         grid.append(card);
       }
       void loadCategoryCounts();
@@ -5458,7 +5504,10 @@
         const result = await fetchApi(`/api/v1/standards/search?${new URLSearchParams({ q: cat.query, page: '1' })}`);
         if (!el) return;
         const total = result.ok ? result.payload?.pagination?.totalResults : undefined;
-        el.textContent = Number.isInteger(total) ? `${total.toLocaleString()} ${t('documents')}` : t('countUnavailable');
+        if (Number.isInteger(total) && total > 0) {
+          el.textContent = `${total.toLocaleString()} ${t('documents')}`;
+          el.classList.remove('is-topics');
+        }
       }));
     }
 
@@ -5587,14 +5636,7 @@
       const total = result.payload.pagination?.totalResults;
       count.textContent = Number.isInteger(total) ? t('resultsFound', { n: total.toLocaleString() }) : t('showingPage', { n: result.payload.data.length });
       if (Array.isArray(result.payload.sources) && result.payload.sources.length > 0) {
-        const showDebug = elibAuthStatus === 'ok' && canSeeDebugTools(elibUser);
-        for (const source of result.payload.sources) {
-          const chip = document.createElement('span');
-          chip.className = `source-chip${source.ok ? '' : ' is-failed'}`;
-          chip.textContent = source.ok ? `${source.source}: ${Number.isInteger(source.totalResults) ? source.totalResults.toLocaleString() : DASH}` : t('sourceFailed', { source: source.source });
-          breakdown.append(chip);
-        }
-        breakdown.hidden = !showDebug;
+        breakdown.hidden = true;
       }
       if (Array.isArray(result.payload.partialFailures) && result.payload.partialFailures.length > 0) {
         partial.hidden = false;
@@ -5939,36 +5981,8 @@
       $('#detail-other-section').hidden = model.other.length === 0;
       const sourceBox = $('#detail-source');
       const sourceBody = $('#detail-source-body');
-      sourceBody.replaceChildren();
-      if (model.source) {
-        const websiteRow = document.createElement('div');
-        websiteRow.className = 'source-row';
-        const websiteLabel = document.createElement('span');
-        websiteLabel.className = 'source-label';
-        websiteLabel.textContent = t('sourceLabel');
-        const websiteValue = document.createElement('span');
-        websiteValue.className = 'source-value';
-        websiteValue.textContent = model.source.website + (model.source.host ? ` · ${model.source.host}` : '');
-        websiteRow.append(websiteLabel, websiteValue);
-        const urlRow = document.createElement('div');
-        urlRow.className = 'source-row';
-        const urlLabel = document.createElement('span');
-        urlLabel.className = 'source-label';
-        urlLabel.textContent = 'URL';
-        const urlValue = document.createElement('span');
-        urlValue.className = 'source-value';
-        if (model.source.url) {
-          const link = document.createElement('a');
-          link.href = model.source.url;
-          link.target = '_blank';
-          link.rel = 'noreferrer';
-          link.textContent = model.source.url;
-          urlValue.append(link);
-        } else { urlValue.textContent = DASH; urlValue.classList.add('is-missing'); }
-        urlRow.append(urlLabel, urlValue);
-        sourceBody.append(websiteRow, urlRow);
-        sourceBox.hidden = !(elibAuthStatus === 'ok' && canSeeDebugTools(elibUser));
-      } else sourceBox.hidden = true;
+      if (sourceBody) sourceBody.replaceChildren();
+      if (sourceBox) sourceBox.hidden = true;
 
       recordRecent(data);
       empty.hidden = true;
@@ -6843,36 +6857,20 @@
     // the Tài liệu view: 'ok' | 'anon' | 'disabled' | 'down'.
     let elibAuthStatus = 'anon';
 
-    // Debug UI (endpoint chip, tab Raw JSON, inspector) chỉ hiện với
-    // admin đang hoạt động; mặc định ẩn trong HTML cho khách.
+    // Debug UI (endpoint chip, Raw JSON, Thông tin nguồn, inspector) bị tắt hoàn toàn.
     function renderDebugTools() {
-      const show = elibAuthStatus === 'ok' && canSeeDebugTools(elibUser);
-      $$('.endpoint-chip').forEach(chip => { chip.hidden = !show; });
+      $$('.endpoint-chip').forEach(chip => { chip.hidden = true; });
       const rawTab = $('[data-response-tab="detail-raw"]');
-      if (rawTab) rawTab.hidden = !show;
-      const responseTabs = $('.response-tabs');
-      if (responseTabs) responseTabs.classList.toggle('is-single-tab', !show);
+      if (rawTab) rawTab.hidden = true;
+      const rawPane = $('#detail-raw-pane');
+      if (rawPane) { rawPane.hidden = true; rawPane.classList.remove('is-active'); }
       const sourceBox = $('#detail-source');
-      if (sourceBox) sourceBox.hidden = !(show && Boolean($('#detail-source-body')?.childElementCount));
+      if (sourceBox) sourceBox.hidden = true;
       const breakdown = $('#search-sources-breakdown');
-      if (breakdown) breakdown.hidden = !(show && Boolean(breakdown.childElementCount));
-      if (!show) {
-        // Không để pane Raw JSON còn active khi quyền debug bị thu hồi.
-        const rawPane = $('#detail-raw-pane');
-        const fieldsPane = $('#detail-fields-pane');
-        if (rawPane && fieldsPane && !rawPane.hidden) {
-          rawPane.hidden = true;
-          rawPane.classList.remove('is-active');
-          fieldsPane.hidden = false;
-          fieldsPane.classList.add('is-active');
-          $$('[data-response-tab]').forEach(tab => tab.classList.toggle('is-active', tab.dataset.responseTab === 'detail-fields'));
-        }
-      }
+      if (breakdown) breakdown.hidden = true;
       ['search', 'detail'].forEach(kind => {
         const box = $(`#${kind}-inspector`);
-        if (!box) return;
-        const hasResult = Boolean($(`#${kind}-timestamp`)?.textContent);
-        box.hidden = !(show && hasResult);
+        if (box) box.hidden = true;
       });
     }
 
@@ -7498,10 +7496,11 @@
     });
     $('#view-toggle-list').addEventListener('click', () => { resultsViewMode = 'list'; $('#view-toggle-list').classList.add('is-active'); $('#view-toggle-grid').classList.remove('is-active'); applyFiltersAndRender(); });
     $('#view-toggle-grid').addEventListener('click', () => { resultsViewMode = 'grid'; $('#view-toggle-grid').classList.add('is-active'); $('#view-toggle-list').classList.remove('is-active'); applyFiltersAndRender(); });
-    $('#search-raw-toggle').addEventListener('click', () => {
+    $('#search-raw-toggle')?.addEventListener('click', () => {
       const pane = $('#search-raw-pane');
+      if (!pane) return;
       pane.hidden = !pane.hidden;
-      $('#search-raw-toggle').setAttribute('aria-expanded', String(!pane.hidden));
+      $('#search-raw-toggle')?.setAttribute('aria-expanded', String(!pane.hidden));
     });
     $$('[data-response-tab]').forEach(button => button.addEventListener('click', () => {
       const group = button.closest('.detail-main');

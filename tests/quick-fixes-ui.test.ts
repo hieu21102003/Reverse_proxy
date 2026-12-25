@@ -106,35 +106,46 @@ describe('CTA Đăng ký ở header thay thanh nhắc đăng nhập khó hiểu'
   });
 });
 
-describe('debug UI ẩn mặc định, chỉ admin đang hoạt động mới thấy', () => {
-  it('endpoint chip + tab Raw JSON chi tiết + inspector đều hidden trong HTML gốc', () => {
+describe('debug UI, Raw JSON, Thông tin nguồn và inspector đã bị gỡ khỏi giao diện', () => {
+  it('endpoint chip hidden; Raw JSON, detail-source, search-inspector và detail-inspector đã bị xóa khỏi HTML gốc', () => {
     const chips = indexHtml.match(/<div class="endpoint-chip"[^>]*>/g) ?? [];
     expect(chips.length).toBeGreaterThan(0);
     for (const chip of chips) expect(chip).toContain('hidden');
-    expect(indexHtml).toContain('data-response-tab="detail-raw" type="button" role="tab" hidden');
-    expect(indexHtml).toContain('id="search-inspector" hidden');
-    expect(indexHtml).toContain('id="detail-inspector" hidden');
+    expect(indexHtml).not.toContain('data-response-tab="detail-raw"');
+    expect(indexHtml).not.toContain('id="detail-raw-pane"');
+    expect(indexHtml).not.toContain('id="detail-source"');
+    expect(indexHtml).not.toContain('id="search-inspector"');
+    expect(indexHtml).not.toContain('id="detail-inspector"');
   });
 
-  it('renderDebugTools gate theo canSeeDebugTools và được gọi từ renderHeaderAuth', () => {
+  it('renderDebugTools luôn giữ mọi debug element ẩn và được gọi từ renderHeaderAuth', () => {
     const debug = sliceBetween('function renderDebugTools()', 'function renderHeaderAuth()');
-    expect(debug).toContain("elibAuthStatus === 'ok' && canSeeDebugTools(elibUser)");
-    expect(debug).toContain("$$('.endpoint-chip')");
-    expect(debug).toContain('detail-raw');
-    expect(debug).toContain('is-single-tab');
+    expect(debug).toContain("$$('.endpoint-chip').forEach(chip => { chip.hidden = true; });");
     expect(debug).toContain('#detail-source');
+    expect(debug).toContain('if (box) box.hidden = true;');
     const header = sliceBetween('function renderHeaderAuth()', 'async function refreshElibAuth()');
     expect(header).toContain('renderDebugTools()');
   });
 
-  it('updateInspector không tự hiện inspector cho khách/non-admin', () => {
+  it('updateInspector luôn giữ inspector ẩn', () => {
     const inspector = sliceBetween('function updateInspector(kind, result)', '// ---- localStorage');
-    expect(inspector).toContain("box.hidden = !(elibAuthStatus === 'ok' && canSeeDebugTools(elibUser))");
+    expect(inspector).toContain('box.hidden = true;');
     expect(inspector).not.toContain('box.hidden = false');
   });
 
-  it('cache-bust asset playground lên ?v=23', () => {
-    expect(indexHtml).toContain('playground.css?v=23');
-    expect(indexHtml).toContain('playground.js?v=23');
+  it('thẻ danh mục mới (.category-icon-box, .category-sub-chip, .category-foot, is-topics) và hero SVG không đóng khung hộp', () => {
+    expect(playgroundCss).toContain('.category-icon-box');
+    expect(playgroundCss).toContain('.category-sub-chip');
+    expect(playgroundCss).toContain('.category-foot');
+    expect(playgroundJs).toContain('is-topics');
+    expect(playgroundJs).toContain("subtopics: 'chuyên đề'");
+    expect(playgroundJs).toContain("exploreCategory: 'Khám phá danh mục'");
+    expect(indexHtml).toContain('id="heroBlueprint"');
+    expect(indexHtml).not.toContain('id="heroCardBg"');
+  });
+
+  it('cache-bust asset playground lên ?v=24', () => {
+    expect(indexHtml).toContain('playground.css?v=24');
+    expect(indexHtml).toContain('playground.js?v=24');
   });
 });
