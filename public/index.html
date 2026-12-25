@@ -9,8 +9,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/playground.css?v=23">
-    <script src="/playground.js?v=23" defer></script>
+    <link rel="stylesheet" href="/playground.css?v=24">
+    <script src="/playground.js?v=24" defer></script>
     <script src="/legal-widget.js" defer></script>
   </head>
   <body>
@@ -152,101 +152,197 @@
             <p class="hero-hint" data-i18n="heroHint">Tìm theo tên, mã tiêu chuẩn hoặc từ khóa chuyên ngành.</p>
           </div>
           <div class="hero-art" aria-hidden="true">
-            <svg viewBox="0 0 540 280" focusable="false">
+            <svg viewBox="0 0 560 320" focusable="false">
               <defs>
-                <linearGradient id="heroCardBg" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#0a4a36" stop-opacity="0.85"/>
-                  <stop offset="1" stop-color="#052a1f" stop-opacity="0.95"/>
-                </linearGradient>
-                <linearGradient id="trainBody" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0" stop-color="#e8f5ee"/>
-                  <stop offset="0.72" stop-color="#ffffff"/>
-                  <stop offset="1" stop-color="#d5ebe0"/>
-                </linearGradient>
-                <linearGradient id="terracottaStreak" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0" stop-color="#c2410c" stop-opacity="0.2"/>
-                  <stop offset="0.5" stop-color="#ea580c"/>
-                  <stop offset="1" stop-color="#fb923c"/>
-                </linearGradient>
-                <pattern id="bpGrid" width="24" height="24" patternUnits="userSpaceOnUse">
-                  <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#8ad3b1" stroke-opacity="0.12" stroke-width="1"/>
+                <pattern id="heroBlueprint" width="28" height="28" patternUnits="userSpaceOnUse">
+                  <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#9be5c2" stroke-opacity="0.14" stroke-width="0.9"/>
                 </pattern>
+                <radialGradient id="heroGridFade" cx="56%" cy="46%" r="52%">
+                  <stop offset="0" stop-color="#ffffff" stop-opacity="1"/>
+                  <stop offset="0.72" stop-color="#ffffff" stop-opacity="0.45"/>
+                  <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+                </radialGradient>
+                <mask id="heroGridMask">
+                  <rect width="560" height="320" fill="url(#heroGridFade)"/>
+                </mask>
+                <radialGradient id="heroEmeraldAura" cx="50%" cy="50%" r="50%">
+                  <stop offset="0" stop-color="#34d399" stop-opacity="0.28"/>
+                  <stop offset="1" stop-color="#34d399" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="heroAmberAura" cx="50%" cy="50%" r="50%">
+                  <stop offset="0" stop-color="#fb923c" stop-opacity="0.26"/>
+                  <stop offset="1" stop-color="#fb923c" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="towerGlassA" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#228564" stop-opacity="0.58"/>
+                  <stop offset="1" stop-color="#0a3e2e" stop-opacity="0.22"/>
+                </linearGradient>
+                <linearGradient id="towerGlassB" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#145c45" stop-opacity="0.46"/>
+                  <stop offset="1" stop-color="#072e22" stop-opacity="0.16"/>
+                </linearGradient>
+                <linearGradient id="bulletShell" x1="0" y1="0" x2="1" y2="0.15">
+                  <stop offset="0" stop-color="#d7eee3"/>
+                  <stop offset="0.45" stop-color="#f6fcf9"/>
+                  <stop offset="0.82" stop-color="#ffffff"/>
+                  <stop offset="1" stop-color="#cbe7d9"/>
+                </linearGradient>
+                <linearGradient id="bulletRoof" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ffffff"/>
+                  <stop offset="1" stop-color="#bfe3d1"/>
+                </linearGradient>
+                <linearGradient id="liveryStripe" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#c2410c" stop-opacity="0.25"/>
+                  <stop offset="0.42" stop-color="#ea580c"/>
+                  <stop offset="0.82" stop-color="#f97316"/>
+                  <stop offset="1" stop-color="#fdba74"/>
+                </linearGradient>
+                <linearGradient id="headlightCone" x1="0" y1="0.5" x2="1" y2="0.5">
+                  <stop offset="0" stop-color="#fed7aa" stop-opacity="0.58"/>
+                  <stop offset="0.5" stop-color="#fb923c" stop-opacity="0.18"/>
+                  <stop offset="1" stop-color="#fb923c" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="viaductBody" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#197859" stop-opacity="0.92"/>
+                  <stop offset="1" stop-color="#062c20" stop-opacity="0.18"/>
+                </linearGradient>
               </defs>
-              <rect width="540" height="280" rx="18" fill="url(#heroCardBg)"/>
-              <rect width="540" height="280" rx="18" fill="url(#bpGrid)"/>
-              <!-- Soft radial highlight -->
-              <circle cx="400" cy="70" r="120" fill="#22a576" fill-opacity="0.16"/>
-              <!-- Stylized TOD Urban Skyline -->
-              <g fill="#12684d" fill-opacity="0.45" stroke="#8ad3b1" stroke-opacity="0.24" stroke-width="1">
-                <rect x="280" y="54" width="32" height="136" rx="2"/>
-                <rect x="320" y="78" width="24" height="112" rx="2"/>
-                <rect x="352" y="34" width="36" height="156" rx="2"/>
-                <rect x="396" y="64" width="28" height="126" rx="2"/>
-                <rect x="432" y="48" width="34" height="142" rx="2"/>
-                <rect x="474" y="92" width="26" height="98" rx="2"/>
+
+              <!-- Seamless atmospheric glow -->
+              <circle cx="380" cy="118" r="145" fill="url(#heroEmeraldAura)"/>
+              <circle cx="445" cy="195" r="105" fill="url(#heroAmberAura)"/>
+
+              <!-- Masked blueprint grid & engineering compass arcs -->
+              <g mask="url(#heroGridMask)">
+                <rect width="560" height="320" fill="url(#heroBlueprint)"/>
+                <circle cx="390" cy="148" r="128" fill="none" stroke="#9be5c2" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="4 6"/>
+                <circle cx="390" cy="148" r="168" fill="none" stroke="#9be5c2" stroke-opacity="0.1" stroke-width="1"/>
               </g>
-              <!-- Building window highlights -->
-              <g fill="#a7e3c7" fill-opacity="0.22">
-                <rect x="360" y="46" width="6" height="14" rx="1"/>
-                <rect x="372" y="46" width="6" height="14" rx="1"/>
-                <rect x="360" y="68" width="6" height="14" rx="1"/>
-                <rect x="372" y="68" width="6" height="14" rx="1"/>
-                <rect x="440" y="60" width="7" height="12" rx="1"/>
-                <rect x="451" y="60" width="7" height="12" rx="1"/>
-                <rect x="288" y="68" width="6" height="10" rx="1"/>
-                <rect x="298" y="68" width="6" height="10" rx="1"/>
+
+              <!-- Back-layer TOD skyline (depth haze) -->
+              <g fill="url(#towerGlassB)" stroke="#9be5c2" stroke-opacity="0.14" stroke-width="0.8">
+                <path d="M236 226V132l24-12v106z"/>
+                <path d="M270 226V96h26v130z"/>
+                <path d="M312 226V118l30-8v116z"/>
+                <path d="M446 226V102l28 10v114z"/>
+                <path d="M484 226V140h28v86z"/>
               </g>
-              <!-- Signal arcs -->
-              <g fill="none" stroke="#fb923c" stroke-opacity="0.5" stroke-width="1.5" stroke-linecap="round">
-                <path d="M449 32a12 12 0 0 1 12 12"/>
-                <path d="M449 24a20 20 0 0 1 20 20"/>
+
+              <!-- Front-layer architectural glass towers -->
+              <g stroke="#a7e3c7" stroke-opacity="0.28" stroke-width="1">
+                <path d="M294 226V84l34-14v156z" fill="url(#towerGlassA)"/>
+                <path d="M340 226V48l40-12v190z" fill="url(#towerGlassA)"/>
+                <path d="M392 226V76h36v150z" fill="url(#towerGlassA)"/>
+                <path d="M438 226V64l34 14v148z" fill="url(#towerGlassA)"/>
               </g>
-              <!-- Concrete Viaduct & Arches -->
-              <path d="M0 194h540v14H0z" fill="#0d5c43"/>
-              <path d="M0 208h540" stroke="#7dd0aa" stroke-opacity="0.35" stroke-width="1.5"/>
-              <path d="M18 208v72M118 208v72M218 208v72M318 208v72M418 208v72M518 208v72" stroke="#187a59" stroke-width="8"/>
-              <path d="M22 232a46 26 0 0 1 92 0M122 232a46 26 0 0 1 92 0M222 232a46 26 0 0 1 92 0M322 232a46 26 0 0 1 92 0M422 232a46 26 0 0 1 92 0" fill="none" stroke="#8ad3b1" stroke-opacity="0.25" stroke-width="2"/>
-              <!-- Track Rails & Ties -->
-              <path d="M0 189h540" stroke="#a7e3c7" stroke-width="2.5"/>
-              <path d="M0 194h540" stroke="#459d7c" stroke-width="2"/>
-              <!-- Motion / Speed lines -->
-              <path d="M18 156h48M8 168h62M26 179h38" stroke="#fb923c" stroke-opacity="0.65" stroke-width="2" stroke-linecap="round"/>
-              <!-- Aerodynamic High-Speed Train -->
+
+              <!-- Subtle vertical curtain-wall mullions -->
+              <g stroke="#a7e3c7" stroke-opacity="0.14" stroke-width="0.8">
+                <path d="M352 44v182M364 40v186M372 38v188"/>
+                <path d="M404 76v150M416 76v150"/>
+                <path d="M306 79v147M318 74v152"/>
+              </g>
+
+              <!-- Illuminated TOD windows (emerald & warm amber) -->
+              <g fill="#a7e3c7" fill-opacity="0.34">
+                <rect x="346" y="60" width="8" height="3" rx="1"/>
+                <rect x="358" y="60" width="12" height="3" rx="1"/>
+                <rect x="346" y="76" width="16" height="3" rx="1"/>
+                <rect x="398" y="92" width="10" height="3" rx="1"/>
+                <rect x="412" y="108" width="10" height="3" rx="1"/>
+                <rect x="300" y="98" width="10" height="3" rx="1"/>
+              </g>
+              <g fill="#fb923c" fill-opacity="0.58">
+                <rect x="358" y="94" width="12" height="3" rx="1"/>
+                <rect x="446" y="88" width="11" height="3" rx="1"/>
+                <rect x="312" y="114" width="9" height="3" rx="1"/>
+              </g>
+
+              <!-- Rooftop spire & signal waves -->
+              <line x1="372" y1="38" x2="372" y2="20" stroke="#a7e3c7" stroke-opacity="0.45" stroke-width="1.2"/>
+              <circle cx="372" cy="20" r="2.2" fill="#fb923c"/>
+              <g fill="none" stroke="#fdba74" stroke-opacity="0.42" stroke-width="1.3" stroke-linecap="round">
+                <path d="M472 52a14 14 0 0 1 14 14"/>
+                <path d="M472 42a24 24 0 0 1 24 24"/>
+              </g>
+
+              <!-- Floating glass semantic micro-badges (no fake stats) -->
+              <g transform="translate(36 42)">
+                <rect width="144" height="30" rx="15" fill="#073426" fill-opacity="0.62" stroke="#a7e3c7" stroke-opacity="0.32" stroke-width="1"/>
+                <path d="M16 10h9a1.5 1.5 0 0 1 1.5 1.5v8.5H16a1.5 1.5 0 0 1-1.5-1.5v-7A1.5 1.5 0 0 1 16 10z" fill="none" stroke="#86efac" stroke-width="1.4"/>
+                <line x1="18.5" y1="14" x2="23.5" y2="14" stroke="#86efac" stroke-width="1.2" stroke-linecap="round"/>
+                <text x="34" y="19" font-family="JetBrains Mono, monospace" font-size="10.2" font-weight="600" letter-spacing="0.06em" fill="#dcfce7">TCVN · QCVN · ISO</text>
+              </g>
+              <g transform="translate(384 18)">
+                <rect width="146" height="28" rx="14" fill="#073426" fill-opacity="0.62" stroke="#fdba74" stroke-opacity="0.38" stroke-width="1"/>
+                <circle cx="16" cy="14" r="3.5" fill="#fb923c"/>
+                <text x="27" y="18" font-family="JetBrains Mono, monospace" font-size="9.8" font-weight="600" letter-spacing="0.06em" fill="#ffedd5">RAILWAY · TOD · BIM</text>
+              </g>
+
+              <!-- Speed ribbon trails behind train -->
+              <g fill="none" stroke-linecap="round">
+                <path d="M4 176h64" stroke="#fb923c" stroke-opacity="0.58" stroke-width="2"/>
+                <path d="M18 188h48" stroke="#86efac" stroke-opacity="0.45" stroke-width="1.5"/>
+                <path d="M0 202h56" stroke="#fdba74" stroke-opacity="0.35" stroke-width="1.8"/>
+              </g>
+
+              <!-- Headlight beam cone -->
+              <polygon points="462,198 560,174 560,224 462,208" fill="url(#headlightCone)"/>
+
+              <!-- Parabolic arched viaduct -->
+              <path d="M0 226h560v13H0z" fill="#0e5f45"/>
+              <path d="M0 226h560" stroke="#9be5c2" stroke-opacity="0.55" stroke-width="1.6"/>
+              <path d="M0 239h560" stroke="#46a380" stroke-opacity="0.38" stroke-width="1"/>
+              <!-- Precision perspective rail ties -->
+              <g stroke="#9be5c2" stroke-opacity="0.24" stroke-width="2">
+                <path d="M20 222v4M44 222v4M68 222v4M92 222v4M116 222v4M140 222v4M164 222v4M188 222v4M212 222v4M236 222v4M260 222v4M284 222v4M308 222v4M332 222v4M356 222v4M380 222v4M404 222v4M428 222v4M452 222v4M476 222v4M500 222v4M524 222v4"/>
+              </g>
+              <!-- Steel viaduct arches -->
+              <path d="M0 239v65h22c6-34 32-52 68-52s62 18 68 52h18c6-34 32-52 68-52s62 18 68 52h18c6-34 32-52 68-52s62 18 68 52h18c6-34 32-52 68-52s42 12 46 36v-49z" fill="url(#viaductBody)"/>
+              <path d="M22 290c10-28 34-42 68-42s58 14 68 42M176 290c10-28 34-42 68-42s58 14 68 42M330 290c10-28 34-42 68-42s58 14 68 42" fill="none" stroke="#86efac" stroke-opacity="0.22" stroke-width="1.5"/>
+
+              <!-- Twin precision steel rails -->
+              <path d="M0 218h560" stroke="#bbf7d0" stroke-width="2.2"/>
+              <path d="M0 223h560" stroke="#3fa37d" stroke-width="1.6"/>
+
+              <!-- Sleek modern high-speed bullet train -->
               <g>
-                <path d="M48 184h368c19 0 34-6 38-14 3-7-8-18-32-24-26-7-66-10-124-10H68c-12 0-20 8-20 20v28z" fill="url(#trainBody)"/>
-                <!-- Roof technical trim -->
-                <path d="M74 136h222c28 0 54 2 76 5l-8 5H74z" fill="#bfe3d1"/>
-                <!-- Terracotta dynamic stripe -->
-                <path d="M48 171h396c6 0 10-1 11-3l-2 5c-4 4-16 6-36 6H48z" fill="url(#terracottaStreak)"/>
-                <!-- Cab windshield -->
-                <path d="M352 144c30 2 58 8 76 19 3 2 2 4-3 4h-73z" fill="#07382a"/>
-                <path d="M362 148c18 2 34 6 46 12h-46z" fill="#2d8a68" fill-opacity="0.5"/>
-                <!-- Passenger Windows -->
-                <g fill="#0b4f3a">
-                  <rect x="74" y="148" width="36" height="14" rx="3.5"/>
-                  <rect x="120" y="148" width="36" height="14" rx="3.5"/>
-                  <rect x="166" y="148" width="36" height="14" rx="3.5"/>
-                  <rect x="212" y="148" width="36" height="14" rx="3.5"/>
-                  <rect x="258" y="148" width="36" height="14" rx="3.5"/>
-                  <rect x="304" y="148" width="36" height="14" rx="3.5"/>
+                <!-- Contact shadow on rail deck -->
+                <ellipse cx="268" cy="221" rx="206" ry="5" fill="#031a12" fill-opacity="0.48"/>
+                <!-- Undercarriage & recessed bogies -->
+                <path d="M72 214h352c14 0 24-3 28-8H72z" fill="#06291e"/>
+                <g fill="#0c3d2e" stroke="#46a380" stroke-opacity="0.45" stroke-width="0.9">
+                  <rect x="104" y="213" width="52" height="6" rx="3"/>
+                  <rect x="234" y="213" width="52" height="6" rx="3"/>
+                  <rect x="358" y="213" width="52" height="6" rx="3"/>
                 </g>
-                <!-- Window glare accents -->
-                <g fill="#6ee7b7" fill-opacity="0.3">
-                  <rect x="78" y="150" width="12" height="4" rx="1"/>
-                  <rect x="124" y="150" width="12" height="4" rx="1"/>
-                  <rect x="170" y="150" width="12" height="4" rx="1"/>
-                  <rect x="216" y="150" width="12" height="4" rx="1"/>
-                  <rect x="262" y="150" width="12" height="4" rx="1"/>
-                  <rect x="308" y="150" width="12" height="4" rx="1"/>
+                <!-- Main aerodynamic shell -->
+                <path d="M58 214h364c26 0 46-5 51-14 4-8-10-22-42-32-30-9-72-12-136-12H82c-16 0-24 9-24 23v35z" fill="url(#bulletShell)"/>
+                <!-- Upper roof fairing -->
+                <path d="M84 156h212c38 0 74 3 102 9l-14 5H74c4-9 10-14 10-14z" fill="url(#bulletRoof)"/>
+                <!-- Seamless carriage divider seams -->
+                <line x1="196" y1="158" x2="196" y2="213" stroke="#9ec9b5" stroke-width="1" stroke-opacity="0.55"/>
+                <line x1="336" y1="158" x2="336" y2="213" stroke="#9ec9b5" stroke-width="1" stroke-opacity="0.55"/>
+                <!-- Dynamic terracotta-amber livery stripe -->
+                <path d="M58 196h394c10 0 18-1 20-4l-4 7c-7 5-24 7-50 7H58z" fill="url(#liveryStripe)"/>
+                <path d="M58 206h390" stroke="#0b4f3a" stroke-opacity="0.18" stroke-width="1"/>
+                <!-- Smoked-glass cockpit windshield -->
+                <path d="M358 167c36 2 68 10 92 22 4 2 2 5-4 5h-88z" fill="#062e22"/>
+                <path d="M372 172c22 2 42 7 58 14h-58z" fill="#2c8c69" fill-opacity="0.52"/>
+                <!-- Continuous dark panoramic passenger window band -->
+                <rect x="78" y="172" width="108" height="15" rx="4" fill="#062e22"/>
+                <rect x="206" y="172" width="118" height="15" rx="4" fill="#062e22"/>
+                <!-- Diagonal specular glass reflections -->
+                <g fill="#a7f3d0" fill-opacity="0.28">
+                  <polygon points="88,173 102,173 96,186 82,186"/>
+                  <polygon points="130,173 142,173 136,186 124,186"/>
+                  <polygon points="218,173 234,173 228,186 212,186"/>
+                  <polygon points="274,173 288,173 282,186 268,186"/>
+                  <polygon points="384,172 396,174 391,185 379,183"/>
                 </g>
-                <!-- Headlight -->
-                <ellipse cx="446" cy="170" rx="5" ry="2.5" fill="#fb923c"/>
-                <!-- Bogies -->
-                <g fill="#06291e">
-                  <rect x="86" y="184" width="44" height="5" rx="2"/>
-                  <rect x="206" y="184" width="44" height="5" rx="2"/>
-                  <rect x="326" y="184" width="44" height="5" rx="2"/>
-                </g>
+                <!-- Glowing LED headlight -->
+                <ellipse cx="465" cy="197" rx="6.5" ry="2.8" fill="#fff7ed"/>
+                <ellipse cx="465" cy="197" rx="9" ry="4" fill="#fb923c" fill-opacity="0.55"/>
               </g>
             </svg>
           </div>
@@ -446,15 +542,6 @@
                 <button class="button button-secondary button-small" id="next-page" type="button"><span data-i18n="nextPage">Trang sau</span> →</button>
               </div>
             </div>
-            <div class="inspector-box" id="search-inspector" hidden>
-              <div class="inspector-row"><span>GET</span><code id="search-request-url">—</code><button class="link-btn" data-copy-url="search" type="button" data-i18n="copyUrl">Sao chép URL</button></div>
-              <div class="inspector-row"><span data-i18n="httpStatus">HTTP</span><strong id="search-http-status">—</strong><span data-i18n="responseTime">Thời gian</span><strong id="search-response-time">—</strong><span id="search-timestamp"></span></div>
-              <button class="link-btn" id="search-raw-toggle" type="button" aria-expanded="false"><span data-i18n="rawJson">Raw JSON</span></button>
-              <div class="raw-pane" id="search-raw-pane" hidden>
-                <div class="raw-toolbar"><span>Response body <small>application/json</small></span><button class="button button-secondary button-small copy-json" data-raw="search" type="button"><span data-i18n="copyJson">Sao chép JSON</span></button></div>
-                <pre class="json-viewer"><code id="search-raw-json" class="json-code"></code></pre>
-              </div>
-            </div>
           </div>
         </div>
         </div>
@@ -586,10 +673,6 @@
                 <div class="detail-section-heading"><h3 data-i18n="manualTitle">Nhập / sửa metadata (admin)</h3></div>
                 <div id="detail-manual-body"></div>
               </section>
-              <div class="response-tabs is-single-tab" role="tablist" aria-label="Chi tiết">
-                <button class="response-tab is-active" data-response-tab="detail-fields" type="button" role="tab"><span data-i18n="fieldsTab">Thông tin</span></button>
-                <button class="response-tab" data-response-tab="detail-raw" type="button" role="tab" hidden><span data-i18n="rawJson">Raw JSON</span></button>
-              </div>
               <div class="response-pane is-active" id="detail-fields-pane">
                 <section class="detail-section" id="detail-general-section" hidden>
                   <div class="detail-section-heading"><h3 data-i18n="generalInfo">Thông tin chung</h3></div>
@@ -611,18 +694,6 @@
                   <div class="detail-section-heading"><h3>Thông tin khác</h3></div>
                   <div class="detail-metadata-grid" id="detail-other-grid"></div>
                 </section>
-                <details class="detail-source" id="detail-source" hidden>
-                  <summary><strong data-i18n="sourceInfo">Thông tin nguồn</strong></summary>
-                  <div class="detail-source-body" id="detail-source-body"></div>
-                </details>
-              </div>
-              <div class="response-pane raw-pane" id="detail-raw-pane" hidden>
-                <div class="raw-toolbar"><span>Response body <small>application/json</small></span><button class="button button-secondary button-small copy-json" data-raw="detail" type="button"><span data-i18n="copyJson">Sao chép JSON</span></button></div>
-                <pre class="json-viewer"><code id="detail-raw-json" class="json-code"></code></pre>
-              </div>
-              <div class="inspector-box" id="detail-inspector" hidden>
-                <div class="inspector-row"><span>GET</span><code id="detail-request-url">—</code><button class="link-btn" data-copy-url="detail" type="button" data-i18n="copyUrl">Sao chép URL</button></div>
-                <div class="inspector-row"><span data-i18n="httpStatus">HTTP</span><strong id="detail-http-status">—</strong><span data-i18n="responseTime">Thời gian</span><strong id="detail-response-time">—</strong><span id="detail-timestamp"></span></div>
               </div>
             </div>
           </div>

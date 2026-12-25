@@ -26,14 +26,14 @@ describe('Smart.Rail Digital Library static assets', () => {
       expect(page.body).toContain('Tìm kiếm tài liệu');
       expect(page.body).toContain('Bộ lọc kết quả');
       expect(page.body).toContain('Tìm kiếm nâng cao');
-      expect(page.body).toContain('Raw JSON');
+      expect(page.body).not.toContain('Raw JSON');
       // Categories (screen 03) + My Library (screen 06)
       expect(page.body).toContain('categories-grid');
       expect(page.body).toContain('Thư viện cá nhân');
       expect(page.body).toContain('library-favorites');
       // Detail (screen 04) keeps the view-model sections
       expect(page.body).toContain('detail-metadata-grid');
-      expect(page.body).toContain('detail-source');
+      expect(page.body).not.toContain('id="detail-source"');
       expect(page.body).toContain('Thông tin khác');
       // VI/EN toggle + elib login via Documents view (screen 07 via elib backend)
       expect(page.body).toContain('lang-vi');
@@ -67,8 +67,8 @@ describe('Smart.Rail Digital Library static assets', () => {
       expect(page.body).toContain('elib-dropzone');
       expect(page.body).toContain('nav-library-count');
       expect(page.body).toContain('hero-chips');
-      expect(page.body).toContain('playground.css?v=23');
-      expect(page.body).toContain('playground.js?v=23');
+      expect(page.body).toContain('playground.css?v=24');
+      expect(page.body).toContain('playground.js?v=24');
       // No fake mockup numbers may leak into the UI
       expect(page.body).not.toContain('12,480');
       expect(page.body).not.toContain('2.5 MB');
@@ -87,7 +87,7 @@ describe('Smart.Rail Digital Library static assets', () => {
       expect(styles.body).toContain('.detail-hero');
       expect(styles.body).toContain('.detail-metadata-grid');
       expect(styles.body).toContain('.detail-timeline');
-      expect(styles.body).toContain('.detail-source');
+      expect(styles.body).toContain('.category-sub-chip');
       expect(styles.body).toContain('.elib-card');
       expect(styles.body).toContain('.elib-progress-bar');
       expect(styles.body).toContain('.elib-session-row');

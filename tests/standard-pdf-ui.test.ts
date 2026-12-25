@@ -295,8 +295,8 @@ describe('gắn DOM: mục file tiêu chuẩn trên trang chi tiết', () => {
     expect(hero).toContain('id="detail-view-pdf-btn"');
     expect(hero).toContain('data-i18n="standardFileView"');
     expect(hero).toContain('hidden');
-    expect(indexHtml).toContain('playground.css?v=23');
-    expect(indexHtml).toContain('playground.js?v=23');
+    expect(indexHtml).toContain('playground.css?v=24');
+    expect(indexHtml).toContain('playground.js?v=24');
   });
 
   it('renderDetailResult tải mục file; refreshElibAuth tải lại khi quyền đổi', () => {
