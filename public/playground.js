@@ -3289,14 +3289,14 @@
         login: 'Đăng nhập', register: 'Đăng ký',
         heroTitle: 'Thư viện tri thức Đường sắt & TOD', heroSubtitle: 'Khám phá, tra cứu và khai thác nguồn tài liệu chuyên ngành.',
         heroSearchLabel: 'Tìm kiếm tài liệu', heroPlaceholder: 'Tìm kiếm tài liệu, tiêu chuẩn, dự án...', search: 'Tìm kiếm',
-        heroHint: 'Tìm theo tên, mã tiêu chuẩn hoặc từ khóa. Dữ liệu được tra cứu trực tiếp từ VSQI và tracuu.tcvn.vn.',
+        heroHint: 'Tìm theo tên, mã tiêu chuẩn hoặc từ khóa chuyên ngành.',
         disciplines: 'Danh mục chuyên ngành', discRail: 'Đường sắt', discWorks: 'Công trình', discElectric: 'Điện – Điện tử', discSignal: 'Tín hiệu', discDigital: 'Công nghệ số', discTod: 'TOD & Mobility',
-        recentDocs: 'Tài liệu mới cập nhật', seeAll: 'Xem tất cả', recentNote: 'Các file mới nhất được tải lên thư viện số (elib), mới nhất trước.',
-        featuredCollections: 'Bộ sưu tập nổi bật', collectionsNote: 'Các bộ sưu tập là lối tắt tìm kiếm theo chủ đề trong thư viện.',
+        recentDocs: 'Tài liệu mới cập nhật', seeAll: 'Xem tất cả', recentNote: 'Các tài liệu mới nhất trong thư viện số.',
+        featuredCollections: 'Bộ sưu tập nổi bật', collectionsNote: 'Khám phá nhanh tài liệu theo các chủ đề trọng tâm.',
         colRail: 'Tiêu chuẩn đường sắt', colRailDesc: 'Tra cứu tiêu chuẩn, quy chuẩn về đường sắt', colSafety: 'An toàn đường sắt', colSafetyDesc: 'Tài liệu về an toàn vận hành và khai thác',
         colBim: 'BIM & công nghệ số', colBimDesc: 'Mô hình thông tin và chuyển đổi số', colTod: 'TOD & quy hoạch', colTodDesc: 'Phát triển đô thị gắn với giao thông công cộng',
         colQuality: 'Quản lý chất lượng', colQualityDesc: 'Hệ thống quản lý chất lượng ISO', colWater: 'Công trình thủy lợi', colWaterDesc: 'Tiêu chuẩn công trình thủy lợi',
-        searchTitle: 'Tìm kiếm tài liệu', searchSubtitle: 'Tra cứu nhanh các tài liệu, tiêu chuẩn và ấn phẩm chuyên ngành từ VSQI và tracuu.tcvn.vn.',
+        searchTitle: 'Tìm kiếm tài liệu', searchSubtitle: 'Tra cứu nhanh các tài liệu, tiêu chuẩn và ấn phẩm chuyên ngành đường sắt & TOD.',
         keyword: 'Từ khóa', searchPlaceholder: 'Nhập từ khóa cần tìm (ví dụ: tiêu chuẩn đường sắt, BIM, TOD...)', try: 'Thử:', advanced: 'Tìm kiếm nâng cao',
         advSource: 'Nguồn dữ liệu', allSources: 'Tất cả nguồn', advYear: 'Năm phát hành', advOrg: 'Tổ chức / loại tài liệu', advOrgPlaceholder: 'Ví dụ: ISO, TCVN, QCVN...',
         advancedNote: 'Tìm kiếm nâng cao bổ sung từ khóa vào truy vấn; nguồn và năm được lọc trên kết quả trả về (phía trình duyệt).',
@@ -3304,10 +3304,10 @@
         allStatuses: 'Tất cả', statusActive: 'Còn hiệu lực', statusWithdrawn: 'Hết hiệu lực',
         filterNote: 'Bộ lọc áp dụng trên trang kết quả hiện tại (phía trình duyệt). API chỉ nhận từ khóa và số trang.',
         awaiting: 'Chưa có truy vấn', sort: 'Sắp xếp:', sortRelevance: 'Liên quan nhất', sortNewest: 'Mới nhất', sortTitle: 'Tên A–Z',
-        listView: 'Danh sách', gridView: 'Lưới', emptyTitle: 'Sẵn sàng tra cứu', emptyText: 'Nhập từ khóa ở trên để tìm tiêu chuẩn từ VSQI và tracuu.tcvn.vn.',
+        listView: 'Danh sách', gridView: 'Lưới', emptyTitle: 'Sẵn sàng tra cứu', emptyText: 'Nhập từ khóa, tên hoặc mã tiêu chuẩn ở trên để bắt đầu tra cứu.',
         prevPage: 'Trang trước', nextPage: 'Trang sau', pagingNote: 'Phân trang áp dụng riêng cho từng nguồn dữ liệu.',
         copyUrl: 'Sao chép URL', httpStatus: 'HTTP', responseTime: 'Thời gian', rawJson: 'Raw JSON', copyJson: 'Sao chép JSON',
-        categoriesTitle: 'Danh mục chuyên ngành', categoriesSubtitle: 'Khám phá kho tri thức theo lĩnh vực chuyên môn. Số lượng tài liệu được tra cứu trực tiếp từ API theo từ khóa của từng danh mục.',
+        categoriesTitle: 'Danh mục chuyên ngành', categoriesSubtitle: 'Khám phá kho tri thức theo lĩnh vực chuyên môn.',
         categoriesNote: 'Hệ thống hiện chưa có taxonomy riêng; mỗi danh mục là một truy vấn tìm kiếm theo chủ đề trên API hiện có.',
         detailCodeLabel: 'Số hiệu tiêu chuẩn', detailSourceLabel: 'Nguồn', autoSource: 'Tự động (VSQI → VN → QT)', getDetail: 'Xem chi tiết',
         detailEmptyTitle: 'Chưa chọn tài liệu', detailEmptyText: 'Nhập số hiệu ở trên hoặc chọn một kết quả từ tìm kiếm.',
@@ -3317,8 +3317,8 @@
         searchIsoObp: 'Tìm trên ISO OBP', searchGoogle: 'Tìm trên Google',
         noPdfNote: 'API hiện chỉ cung cấp metadata của tiêu chuẩn; chưa có file PDF để xem trực tuyến hoặc tải xuống trong hệ thống này.',
         fieldsTab: 'Thông tin', generalInfo: 'Thông tin chung', scope: 'Phạm vi áp dụng', related: 'Tài liệu liên quan', history: 'Lịch sử soát xét', sourceInfo: 'Thông tin nguồn',
-        previewTitle: 'Xem trước thông tin tài liệu', previewNote: 'Đây là bản tóm tắt thông tin của tiêu chuẩn. Thư viện chưa có file PDF cho tiêu chuẩn này; vui lòng xem tại nguồn gốc hoặc liên hệ quản trị thư viện để được hỗ trợ.',
-        libraryTitle: 'Thư viện cá nhân', librarySubtitle: 'Tài liệu đã lưu và đã xem gần đây trên trình duyệt này (lưu bằng localStorage, chưa đồng bộ theo tài khoản).',
+        previewTitle: 'Xem trước thông tin tài liệu', previewNote: 'Thông tin tóm tắt của tiêu chuẩn.',
+        libraryTitle: 'Thư viện cá nhân', librarySubtitle: 'Danh sách tài liệu đã lưu và đã xem gần đây của bạn.',
         favorites: 'Tài liệu đã lưu', favEmptyTitle: 'Chưa có tài liệu đã lưu', favEmptyText: 'Dùng nút “Lưu vào My Library” ở trang chi tiết hoặc kết quả tìm kiếm.',
         recentlyViewed: 'Đã xem gần đây', clearRecent: 'Xóa lịch sử xem', recentEmptyTitle: 'Chưa xem tài liệu nào', recentEmptyText: 'Các tài liệu bạn mở sẽ xuất hiện tại đây.',
         institute: 'Viện Công nghệ Đường sắt & TOD', footerTagline: 'Smart.Rail – Kết nối tri thức, kiến tạo tương lai',
@@ -3333,7 +3333,7 @@
         openCategory: 'Mở danh mục', documents: 'tài liệu',
         countUnavailable: 'Chưa tra cứu được số lượng', remove: 'Xóa', open: 'Mở', clearRecentDone: 'Đã xóa lịch sử xem',
         networkError: 'Không kết nối được tới máy chủ. Kiểm tra kết nối mạng rồi thử lại.', yearPrefix: 'Năm ban hành',
-        documentsTitle: 'Tài liệu thư viện', documentsSubtitle: 'Tải tài liệu lên thư viện số của Viện (dịch vụ elib). Chỉ tài khoản admin hoặc editor mới được tải lên.',
+        documentsTitle: 'Tài liệu thư viện', documentsSubtitle: 'Tải lên và quản lý tài liệu trong thư viện số của Viện. Chỉ tài khoản admin hoặc editor mới được tải lên.',
         elibLoginTitle: 'Đăng nhập thư viện', elibLoginNote: 'Đăng nhập bằng email hoặc tên đăng nhập. Chưa có tài khoản? Đăng ký bên dưới, tài khoản sẽ chờ quản trị viên duyệt.',
         elibIdentifier: 'Email hoặc tên đăng nhập',
         elibEmail: 'Email', elibPassword: 'Mật khẩu', elibLogout: 'Đăng xuất', elibSignedInAs: 'Đã đăng nhập: {email} (quyền: {role})',
@@ -3348,7 +3348,7 @@
         elibUploadOk: 'Đã tải lên thành công: {title}', elibDownload: 'Tải xuống', elibNeedFileTitle: 'Vui lòng chọn file và nhập tiêu đề tài liệu.',
         elibSessionTitle: 'Vừa tải lên trong phiên này', elibSessionNote: 'Danh sách này chỉ gồm các file bạn vừa tải lên trong phiên làm việc hiện tại (không lưu lại khi tải lại trang).',
         elibSessionEmptyTitle: 'Chưa tải lên tài liệu nào trong phiên này', elibSessionEmptyText: 'Tài liệu tải lên thành công sẽ xuất hiện tại đây kèm liên kết tải xuống.',
-        elibPhase4Note: 'Tìm và tải xuống tài liệu đã tải lên tại mục Tìm kiếm → File tài liệu. Quản lý chi tiết (sửa, ẩn/xóa, phiên bản mới) sẽ có ở Giai đoạn 4.',
+        elibPhase4Note: 'Tìm và xem tài liệu đã tải lên tại mục Tìm kiếm → File tài liệu.',
         elibDown: 'Không kết nối được tới dịch vụ tài liệu (elib). Các chức năng tra cứu tiêu chuẩn vẫn dùng bình thường.',
         elibDisabled: 'Tính năng tài liệu (elib) hiện đang tắt trên máy chủ này.',
         elibLoginFailed: 'Đăng nhập không thành công. Kiểm tra lại email và mật khẩu.', elibLoggedOut: 'Đã đăng xuất',
@@ -3597,14 +3597,14 @@
         login: 'Sign in', register: 'Register',
         heroTitle: 'Railway & TOD Knowledge Library', heroSubtitle: 'Discover, search and use specialist documents.',
         heroSearchLabel: 'Search documents', heroPlaceholder: 'Search documents, standards, projects...', search: 'Search',
-        heroHint: 'Search by title, standard code or keyword. Data is queried live from VSQI and tracuu.tcvn.vn.',
+        heroHint: 'Search by title, standard code, or specialist keyword.',
         disciplines: 'Browse by discipline', discRail: 'Railway', discWorks: 'Structures', discElectric: 'Electrical – Electronics', discSignal: 'Signalling', discDigital: 'Digital Technology', discTod: 'TOD & Mobility',
-        recentDocs: 'Recently updated', seeAll: 'See all', recentNote: 'The newest files uploaded to the digital library (elib), newest first.',
-        featuredCollections: 'Featured collections', collectionsNote: 'Collections are topic shortcuts for searching the library.',
+        recentDocs: 'Recently updated', seeAll: 'See all', recentNote: 'The newest documents added to the digital library.',
+        featuredCollections: 'Featured collections', collectionsNote: 'Quickly explore documents by core topics.',
         colRail: 'Railway standards', colRailDesc: 'Standards and regulations for railways', colSafety: 'Railway safety', colSafetyDesc: 'Documents on safe operation',
         colBim: 'BIM & digital', colBimDesc: 'Information modelling and digital transformation', colTod: 'TOD & planning', colTodDesc: 'Transit-oriented development',
         colQuality: 'Quality management', colQualityDesc: 'ISO quality management systems', colWater: 'Hydraulic structures', colWaterDesc: 'Standards for hydraulic works',
-        searchTitle: 'Document search', searchSubtitle: 'Search documents, standards and specialist publications from VSQI and tracuu.tcvn.vn.',
+        searchTitle: 'Document search', searchSubtitle: 'Quickly search specialist railway & TOD documents, standards, and publications.',
         keyword: 'Keyword', searchPlaceholder: 'Enter a keyword (e.g. railway standard, BIM, TOD...)', try: 'Try:', advanced: 'Advanced search',
         advSource: 'Data source', allSources: 'All sources', advYear: 'Publication year', advOrg: 'Organisation / document type', advOrgPlaceholder: 'E.g. ISO, TCVN, QCVN...',
         advancedNote: 'Advanced search adds terms to the query; source and year filter the returned results in the browser.',
@@ -3612,10 +3612,10 @@
         allStatuses: 'All', statusActive: 'Active', statusWithdrawn: 'Withdrawn',
         filterNote: 'Filters apply to the current results page in the browser. The API only accepts a keyword and a page number.',
         awaiting: 'No query yet', sort: 'Sort:', sortRelevance: 'Most relevant', sortNewest: 'Newest', sortTitle: 'Title A–Z',
-        listView: 'List', gridView: 'Grid', emptyTitle: 'Ready to search', emptyText: 'Enter a keyword above to search VSQI and tracuu.tcvn.vn.',
+        listView: 'List', gridView: 'Grid', emptyTitle: 'Ready to search', emptyText: 'Enter a keyword, title, or standard code above to start searching.',
         prevPage: 'Previous', nextPage: 'Next', pagingNote: 'Pagination applies per data source.',
         copyUrl: 'Copy URL', httpStatus: 'HTTP', responseTime: 'Time', rawJson: 'Raw JSON', copyJson: 'Copy JSON',
-        categoriesTitle: 'Document categories', categoriesSubtitle: 'Explore the knowledge base by field. Counts are queried live from the API using each category keyword.',
+        categoriesTitle: 'Document categories', categoriesSubtitle: 'Explore the knowledge base by specialist field.',
         categoriesNote: 'There is no dedicated taxonomy yet; each category is a topic search on the existing API.',
         detailCodeLabel: 'Standard code', detailSourceLabel: 'Source', autoSource: 'Automatic (VSQI → VN → QT)', getDetail: 'View detail',
         detailEmptyTitle: 'No document selected', detailEmptyText: 'Enter a code above or pick a search result.',
@@ -3625,8 +3625,8 @@
         searchIsoObp: 'Search on ISO OBP', searchGoogle: 'Search on Google',
         noPdfNote: 'The API provides standard metadata only; there is no PDF to view or download in this system yet.',
         fieldsTab: 'Information', generalInfo: 'General information', scope: 'Scope', related: 'Related documents', history: 'Revision history', sourceInfo: 'Source information',
-        previewTitle: 'Document metadata preview', previewNote: 'This is a summary of the standard metadata. The library does not have a PDF file for this standard yet; please view it at the source or contact the library administrator for help.',
-        libraryTitle: 'My Library', librarySubtitle: 'Saved and recently viewed documents in this browser (localStorage, not synced per account).',
+        previewTitle: 'Document metadata preview', previewNote: 'Summary information for this standard.',
+        libraryTitle: 'My Library', librarySubtitle: 'Your saved and recently viewed documents.',
         favorites: 'Saved documents', favEmptyTitle: 'No saved documents yet', favEmptyText: 'Use “Save to My Library” on the detail page or in search results.',
         recentlyViewed: 'Recently viewed', clearRecent: 'Clear viewing history', recentEmptyTitle: 'Nothing viewed yet', recentEmptyText: 'Documents you open will appear here.',
         institute: 'Institute of Railway Technology & TOD', footerTagline: 'Smart.Rail – Connecting knowledge, shaping the future',
@@ -3641,7 +3641,7 @@
         openCategory: 'Open category', documents: 'documents',
         countUnavailable: 'Count unavailable', remove: 'Remove', open: 'Open', clearRecentDone: 'Viewing history cleared',
         networkError: 'Unable to reach the server. Check your network connection and retry.', yearPrefix: 'Year',
-        documentsTitle: 'Library documents', documentsSubtitle: 'Upload documents to the Institute digital library (elib service). Only admin or editor accounts may upload.',
+        documentsTitle: 'Library documents', documentsSubtitle: 'Upload and manage documents in the Institute digital library. Only admin or editor accounts may upload.',
         elibLoginTitle: 'Library sign-in', elibLoginNote: 'Sign in with your email or username. No account yet? Register below; an administrator must approve it first.',
         elibIdentifier: 'Email or username',
         elibEmail: 'Email', elibPassword: 'Password', elibLogout: 'Sign out', elibSignedInAs: 'Signed in: {email} (role: {role})',
@@ -3656,7 +3656,7 @@
         elibUploadOk: 'Uploaded successfully: {title}', elibDownload: 'Download', elibNeedFileTitle: 'Please choose a file and enter a document title.',
         elibSessionTitle: 'Uploaded in this session', elibSessionNote: 'This list only contains files you uploaded in the current session (it is not kept after a page reload).',
         elibSessionEmptyTitle: 'Nothing uploaded in this session yet', elibSessionEmptyText: 'Successfully uploaded documents will appear here with a download link.',
-        elibPhase4Note: 'Find and download uploaded documents under Search → Document files. Detailed management (edit, hide/delete, new versions) arrives in Phase 4.',
+        elibPhase4Note: 'Find and view uploaded documents under Search → Document files.',
         elibDown: 'Unable to reach the document service (elib). Standards search keeps working as usual.',
         elibDisabled: 'The document feature (elib) is currently disabled on this server.',
         elibLoginFailed: 'Sign-in failed. Check your email and password.', elibLoggedOut: 'Signed out',
@@ -5361,8 +5361,9 @@
     let resultsViewMode = 'list';
 
     function currentFilters() {
+      const checkboxes = $$('.filter-source');
       return {
-        sources: new Set($$('.filter-source').filter(cb => cb.checked).map(cb => cb.value)),
+        sources: checkboxes.length > 0 ? new Set(checkboxes.filter(cb => cb.checked).map(cb => cb.value)) : null,
         year: $('#filter-year').value ? Number($('#filter-year').value) : null,
         status: $('#filter-status').value || ''
       };
@@ -5371,8 +5372,8 @@
     function updateFilterBadge(filters) {
       const badge = $('#filter-active-badge');
       if (!badge) return;
-      const totalSources = $$('.filter-source').length || 3;
-      const activeCount = (filters.sources.size < totalSources ? 1 : 0) + (filters.year ? 1 : 0) + (filters.status ? 1 : 0);
+      const totalSources = $$('.filter-source').length;
+      const activeCount = (filters.sources && totalSources > 0 && filters.sources.size < totalSources ? 1 : 0) + (filters.year ? 1 : 0) + (filters.status ? 1 : 0);
       badge.hidden = activeCount === 0;
       if (activeCount > 0) badge.textContent = t('activeFilters', { n: activeCount });
     }
@@ -5386,7 +5387,7 @@
       updateFilterBadge(filters);
       if (!lastSearchPayload || !Array.isArray(lastSearchPayload.data)) return;
       let records = lastSearchPayload.data.filter(record => {
-        if (record.source && !filters.sources.has(record.source)) return false;
+        if (filters.sources && record.source && !filters.sources.has(record.source)) return false;
         if (filters.year && Number(record.year) !== filters.year) return false;
         if (filters.status && statusTone(record.status) !== filters.status) return false;
         return true;
@@ -5433,7 +5434,6 @@
         chips.className = 'meta-chips';
         if (record.year) { const c = document.createElement('span'); c.className = 'chip'; c.textContent = `${t('yearLabel')}: ${record.year}`; chips.append(c); }
         if (record.status) chips.append(makeBadge(record.status));
-        if (record.source) { const c = document.createElement('span'); c.className = 'chip chip-source'; c.textContent = record.source; chips.append(c); }
         body.append(chips);
         const actions = document.createElement('div');
         actions.className = 'result-actions';
@@ -5481,13 +5481,14 @@
       const total = result.payload.pagination?.totalResults;
       count.textContent = Number.isInteger(total) ? t('resultsFound', { n: total.toLocaleString() }) : t('showingPage', { n: result.payload.data.length });
       if (Array.isArray(result.payload.sources) && result.payload.sources.length > 0) {
-        breakdown.hidden = false;
+        const showDebug = elibAuthStatus === 'ok' && canSeeDebugTools(elibUser);
         for (const source of result.payload.sources) {
           const chip = document.createElement('span');
           chip.className = `source-chip${source.ok ? '' : ' is-failed'}`;
           chip.textContent = source.ok ? `${source.source}: ${Number.isInteger(source.totalResults) ? source.totalResults.toLocaleString() : DASH}` : t('sourceFailed', { source: source.source });
           breakdown.append(chip);
         }
+        breakdown.hidden = !showDebug;
       }
       if (Array.isArray(result.payload.partialFailures) && result.payload.partialFailures.length > 0) {
         partial.hidden = false;
@@ -5511,7 +5512,7 @@
       if (rawQuery.length < 2) { showToast(t('enterQuery')); searchInput.focus(); return; }
       const orgExtra = $('#adv-org').value.trim();
       const query = orgExtra && !rawQuery.toLowerCase().includes(orgExtra.toLowerCase()) ? `${orgExtra} ${rawQuery}`.slice(0, 120) : rawQuery;
-      const advSource = $('#adv-source').value;
+      const advSource = $('#adv-source')?.value || '';
       if (advSource) $$('.filter-source').forEach(cb => { cb.checked = cb.value === advSource; });
       const advYear = $('#adv-year').value;
       if (advYear) $('#filter-year').value = advYear;
@@ -5585,23 +5586,26 @@
         btn.textContent = entry.text || entry.code;
         btn.addEventListener('click', () => openDetail(entry.code));
         item.append(btn);
-        if (entry.url) {
+      } else if (entry.url) {
+        let isExternalSourceHost = false;
+        try {
+          const host = new URL(entry.url).host;
+          isExternalSourceHost = host === 'tieuchuan.vsqi.gov.vn' || host === 'tracuu.tcvn.vn';
+        } catch { isExternalSourceHost = false; }
+        if (isExternalSourceHost) {
+          const text = document.createElement('span');
+          text.textContent = entry.text || DASH;
+          if (!entry.text) text.classList.add('is-missing');
+          item.append(text);
+        } else {
           const link = document.createElement('a');
           link.className = 'relation-link';
           link.href = entry.url;
           link.target = '_blank';
           link.rel = 'noreferrer';
-          link.textContent = '↗';
+          link.textContent = entry.text || DASH;
           item.append(link);
         }
-      } else if (entry.url) {
-        const link = document.createElement('a');
-        link.className = 'relation-link';
-        link.href = entry.url;
-        link.target = '_blank';
-        link.rel = 'noreferrer';
-        link.textContent = entry.text || DASH;
-        item.append(link);
       } else {
         const text = document.createElement('span');
         text.textContent = entry.text || DASH;
@@ -5664,8 +5668,16 @@
         detailCover.classList.add(`tone-${orgTone(model.header.code)}`);
       }
       $('#detail-cover-org').textContent = orgOf(model.header.code);
+      const detailCoverKind = $('#detail-cover-kind');
+      if (detailCoverKind) detailCoverKind.textContent = model.header.type ? model.header.type.toUpperCase() : t('coverKind');
       $('#detail-cover-code').textContent = model.header.code || DASH;
       $('#detail-cover-name').textContent = model.header.titleVi || model.header.titleEn || '';
+      const detailCoverYear = $('#detail-cover-year');
+      const coverYearVal = model.header.year || data.year;
+      if (detailCoverYear) {
+        detailCoverYear.textContent = coverYearVal ? String(coverYearVal) : '';
+        detailCoverYear.hidden = !coverYearVal;
+      }
       const type = $('#detail-type');
       type.textContent = model.header.type || '';
       type.hidden = !model.header.type;
@@ -5687,12 +5699,9 @@
         statusHost.hidden = false;
       } else statusHost.hidden = true;
       const sourceBadge = $('#detail-source-badge');
-      sourceBadge.textContent = data.source || '';
-      sourceBadge.hidden = !data.source;
+      if (sourceBadge) sourceBadge.hidden = true;
       const dbBadge = $('#detail-db-badge');
-      const fromDb = model.db?.servedFrom === 'db';
-      dbBadge.textContent = fromDb ? t('fromDb') : '';
-      dbBadge.hidden = !fromDb;
+      if (dbBadge) dbBadge.hidden = true;
       const staleWarning = $('#detail-stale-warning');
       const showStale = model.db?.stale === true;
       staleWarning.textContent = showStale
@@ -5707,18 +5716,14 @@
       const metaRows = $('#detail-meta-rows');
       metaRows.replaceChildren();
       const rows = [
-        [t('issuingAgency'), data.issuingAgency],
         [t('codeLabel'), model.header.code],
+        [t('issuingAgency'), data.issuingAgency],
+        [t('yearLabel'), data.year ?? model.header.year],
         [t('issuedDate'), data.issuedDate],
         [t('effectiveDate'), data.effectiveDate],
-        [t('yearLabel'), data.year ?? model.header.year],
         [t('statusLabel'), data.status ?? model.header.status?.text],
-        [t('replaces'), data.replaces],
-        [t('replacedBy'), data.replacedBy],
-        [t('sourceLabel'), data.source],
-        ...(model.db?.lastVerifiedAt
-          ? [[t('lastChecked'), formatDateTime(model.db.lastVerifiedAt)]]
-          : [])
+        ...(hasValue(data.replaces) ? [[t('replaces'), data.replaces]] : []),
+        ...(hasValue(data.replacedBy) ? [[t('replacedBy'), data.replacedBy]] : [])
       ];
       for (const [label, value] of rows) {
         const row = document.createElement('div');
@@ -5733,30 +5738,9 @@
       }
 
       const sourceLink = $('#detail-source-link');
-      const safeDetailUrl = safeWebUrl(data.detailUrl);
-      // The TCVN front-api detailUrl is a JSON API endpoint, not a
-      // public page — never present it as "view at source"; the
-      // fallback links (VSQI / ISO OBP / Google) take its place.
-      const isTcvnApiUrl = (() => {
-        if (!safeDetailUrl) return false;
-        try { return new URL(safeDetailUrl).host === 'tracuu.tcvn.vn'; } catch { return false; }
-      })();
-      const showSourceLink = Boolean(safeDetailUrl) && !isTcvnApiUrl;
-      sourceLink.hidden = !showSourceLink;
-      if (showSourceLink) sourceLink.href = safeDetailUrl;
+      if (sourceLink) sourceLink.hidden = true;
       const fallbackHost = $('#detail-fallback-links');
-      fallbackHost.replaceChildren();
-      const fallbackLabels = { vsqi: 'viewAtSource', 'iso-obp': 'searchIsoObp', google: 'searchGoogle' };
-      for (const link of model.fallbackLinks || []) {
-        const anchor = document.createElement('a');
-        anchor.className = 'button button-secondary';
-        anchor.href = link.url;
-        anchor.target = '_blank';
-        anchor.rel = 'noreferrer';
-        anchor.textContent = t(fallbackLabels[link.kind] || 'viewAtSource');
-        fallbackHost.append(anchor);
-      }
-      fallbackHost.hidden = (model.fallbackLinks || []).length === 0;
+      if (fallbackHost) { fallbackHost.replaceChildren(); fallbackHost.hidden = true; }
       const saveBtn = $('#detail-save-btn');
       const saveLabel = saveBtn.querySelector('.btn-label') || saveBtn;
       const syncSave = () => {
@@ -5877,7 +5861,7 @@
         } else { urlValue.textContent = DASH; urlValue.classList.add('is-missing'); }
         urlRow.append(urlLabel, urlValue);
         sourceBody.append(websiteRow, urlRow);
-        sourceBox.hidden = false;
+        sourceBox.hidden = !(elibAuthStatus === 'ok' && canSeeDebugTools(elibUser));
       } else sourceBox.hidden = true;
 
       recordRecent(data);
@@ -5903,7 +5887,7 @@
       dl.className = 'detail-meta-rows';
       const rows = [
         [t('issuingAgency'), data.issuingAgency], [t('issuedDate'), data.issuedDate], [t('effectiveDate'), data.effectiveDate],
-        [t('yearLabel'), data.year ?? model.header.year], [t('statusLabel'), data.status], [t('sourceLabel'), data.source]
+        [t('yearLabel'), data.year ?? model.header.year], [t('statusLabel'), data.status]
       ];
       for (const [label, value] of rows) {
         const row = document.createElement('div');
@@ -5928,15 +5912,7 @@
         }
       }
       const link = $('#preview-source-link');
-      const safe = safeWebUrl(data.detailUrl);
-      // Same rule as the detail page: never link the TCVN front-api
-      // JSON URL as a public source page.
-      let isTcvnApiUrl = false;
-      if (safe) {
-        try { isTcvnApiUrl = new URL(safe).host === 'tracuu.tcvn.vn'; } catch { isTcvnApiUrl = false; }
-      }
-      link.hidden = !safe || isTcvnApiUrl;
-      if (safe && !isTcvnApiUrl) link.href = safe;
+      if (link) link.hidden = true;
       $('#preview-modal').hidden = false;
     }
 
@@ -6009,8 +5985,7 @@
       const canUpload = canUploadStandardFile(elibUser);
       const doc = buildStandardFileDoc(result?.payload);
       const hasFile = state === 'file-view' || state === 'file-noaccess';
-      // Đã có file thì câu "chưa có file PDF" không còn đúng nữa.
-      if (note) note.hidden = hasFile;
+      if (note) note.hidden = true;
       // Chưa có file mà cũng không có quyền tải lên (ẩn danh/external)
       // thì ẩn mục: elib trả document=null cả khi có file mà không
       // được thấy, hiện "chưa có file" sẽ gây hiểu nhầm.
@@ -6560,7 +6535,7 @@
           const strong = document.createElement('strong');
           strong.textContent = dash(item.code);
           const small = document.createElement('small');
-          small.textContent = [item.name, item.englishName, item.year ? String(item.year) : '', item.source].filter(Boolean).join(' · ');
+          small.textContent = [item.name, item.englishName, item.year ? String(item.year) : ''].filter(Boolean).join(' · ');
           main.append(strong, small);
           const openBtn = document.createElement('button');
           openBtn.type = 'button';
@@ -6682,6 +6657,12 @@
       $$('.endpoint-chip').forEach(chip => { chip.hidden = !show; });
       const rawTab = $('[data-response-tab="detail-raw"]');
       if (rawTab) rawTab.hidden = !show;
+      const responseTabs = $('.response-tabs');
+      if (responseTabs) responseTabs.classList.toggle('is-single-tab', !show);
+      const sourceBox = $('#detail-source');
+      if (sourceBox) sourceBox.hidden = !(show && Boolean($('#detail-source-body')?.childElementCount));
+      const breakdown = $('#search-sources-breakdown');
+      if (breakdown) breakdown.hidden = !(show && Boolean(breakdown.childElementCount));
       if (!show) {
         // Không để pane Raw JSON còn active khi quyền debug bị thu hồi.
         const rawPane = $('#detail-raw-pane');
@@ -7317,7 +7298,8 @@
       $$('.filter-source').forEach(cb => { cb.checked = true; });
       $('#filter-year').value = '';
       $('#filter-status').value = '';
-      $('#adv-source').value = '';
+      const advSourceEl = $('#adv-source');
+      if (advSourceEl) advSourceEl.value = '';
       $('#adv-year').value = '';
       applyFiltersAndRender();
     });

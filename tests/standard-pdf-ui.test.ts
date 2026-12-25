@@ -212,14 +212,14 @@ describe('gắn DOM: mục file tiêu chuẩn trên trang chi tiết', () => {
   it('index.html có mục file tiêu chuẩn + nút Xem PDF trên thẻ header + cache ?v=17', () => {
     expect(indexHtml).toContain('id="detail-standard-file-section"');
     expect(indexHtml).toContain('id="detail-standard-file-body"');
-    expect(indexHtml).toContain('id="detail-nopdf-note"');
+    expect(indexHtml).not.toContain('id="detail-nopdf-note"');
     // Nút trên thẻ header (detail-hero), mặc định ẩn
     const hero = indexHtml.slice(indexHtml.indexOf('id="detail-hero"'), indexHtml.indexOf('id="detail-meta-rows"'));
     expect(hero).toContain('id="detail-view-pdf-btn"');
     expect(hero).toContain('data-i18n="standardFileView"');
     expect(hero).toContain('hidden');
-    expect(indexHtml).toContain('playground.css?v=22');
-    expect(indexHtml).toContain('playground.js?v=22');
+    expect(indexHtml).toContain('playground.css?v=23');
+    expect(indexHtml).toContain('playground.js?v=23');
   });
 
   it('renderDetailResult tải mục file; refreshElibAuth tải lại khi quyền đổi', () => {
