@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0b4f3a">
-    <meta name="description" content="Smart.Rail Digital Library — tra cứu tiêu chuẩn và tài liệu chuyên ngành đường sắt & TOD từ VSQI và tracuu.tcvn.vn.">
+    <meta name="description" content="Smart.Rail Digital Library — thư viện số tra cứu tiêu chuẩn và tài liệu chuyên ngành đường sắt &amp; TOD.">
     <title>Smart.Rail Digital Library</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -149,7 +149,7 @@
               <button type="button" class="hero-chip" data-goto-search="BIM">BIM</button>
               <button type="button" class="hero-chip" data-goto-search="TOD">TOD</button>
             </div>
-            <p class="hero-hint" data-i18n="heroHint">Tìm theo tên, mã tiêu chuẩn hoặc từ khóa. Dữ liệu được tra cứu trực tiếp từ VSQI và tracuu.tcvn.vn.</p>
+            <p class="hero-hint" data-i18n="heroHint">Tìm theo tên, mã tiêu chuẩn hoặc từ khóa chuyên ngành.</p>
           </div>
           <div class="hero-art" aria-hidden="true">
             <svg viewBox="0 0 540 280" focusable="false">
@@ -293,7 +293,7 @@
         </div>
 
         <div class="section-head"><span class="section-bar" aria-hidden="true"></span><h2 data-i18n="recentDocs">Tài liệu mới cập nhật</h2><button class="see-all" type="button" data-goto-file-search="1"><span data-i18n="seeAll">Xem tất cả</span> →</button></div>
-        <p class="section-note" data-i18n="recentNote">Các file mới nhất được tải lên thư viện số (elib), mới nhất trước.</p>
+        <p class="section-note" data-i18n="recentNote">Các tài liệu mới nhất trong thư viện số.</p>
         <div class="loading-skeleton home-recent-skeleton" id="home-recent-skeleton" hidden>
           <div class="skeleton-row"></div>
           <div class="skeleton-row"></div>
@@ -303,7 +303,7 @@
         <div class="state-box" id="home-recent-state" hidden></div>
 
         <div class="section-head"><span class="section-bar" aria-hidden="true"></span><h2 data-i18n="featuredCollections">Bộ sưu tập nổi bật</h2></div>
-        <p class="section-note" data-i18n="collectionsNote">Các bộ sưu tập là lối tắt tìm kiếm theo chủ đề trong thư viện.</p>
+        <p class="section-note" data-i18n="collectionsNote">Khám phá nhanh tài liệu theo các chủ đề trọng tâm.</p>
         <div class="collection-grid">
           <button class="collection-card" type="button" data-collection-query="đường sắt">
             <span class="collection-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M6 16V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v10"/><path d="M6 12h12"/></svg></span>
@@ -349,7 +349,7 @@
         <div class="page-heading">
           <div>
             <h1 id="search-title" data-i18n="searchTitle">Tìm kiếm tài liệu</h1>
-            <p class="page-subtitle" data-i18n="searchSubtitle">Tra cứu nhanh các tài liệu, tiêu chuẩn và ấn phẩm chuyên ngành từ VSQI và tracuu.tcvn.vn.</p>
+            <p class="page-subtitle" data-i18n="searchSubtitle">Tra cứu nhanh các tài liệu, tiêu chuẩn và ấn phẩm chuyên ngành đường sắt &amp; TOD.</p>
           </div>
           <div class="endpoint-chip" hidden><span class="method method-get">GET</span><code>/api/v1/standards/search</code></div>
         </div>
@@ -385,12 +385,8 @@
             <button type="button" id="advanced-toggle" aria-expanded="false"><span data-i18n="advanced">Tìm kiếm nâng cao</span> <span class="chevron" aria-hidden="true">▾</span></button>
           </div>
           <div class="advanced-panel" id="advanced-panel" hidden>
-            <label class="field"><span class="field-label" data-i18n="advSource">Nguồn dữ liệu</span>
-              <select id="adv-source"><option value="" data-i18n="allSources">Tất cả nguồn</option><option value="VSQI">VSQI</option><option value="TCVN_VN">TCVN Việt Nam</option><option value="TCVN_QT">TCVN Quốc tế</option></select>
-            </label>
             <label class="field"><span class="field-label" data-i18n="advYear">Năm phát hành</span><input id="adv-year" type="number" min="1900" max="2100" placeholder="—"></label>
             <label class="field"><span class="field-label" data-i18n="advOrg">Tổ chức / loại tài liệu</span><input id="adv-org" type="text" data-i18n-placeholder="advOrgPlaceholder" placeholder="Ví dụ: ISO, TCVN, QCVN..."></label>
-            <p class="advanced-note" data-i18n="advancedNote">Tìm kiếm nâng cao bổ sung từ khóa vào truy vấn; nguồn và năm được lọc trên kết quả trả về (phía trình duyệt).</p>
           </div>
           <input id="search-page" name="page" type="hidden" value="1">
         </form>
@@ -404,16 +400,10 @@
               </div>
               <button class="link-btn" id="filter-clear" type="button"><span data-i18n="clearFilters">Xóa tất cả</span></button>
             </div>
-            <fieldset class="filter-group"><legend data-i18n="filterSource">Nguồn</legend>
-              <label><input type="checkbox" class="filter-source" value="VSQI" checked> VSQI</label>
-              <label><input type="checkbox" class="filter-source" value="TCVN_VN" checked> TCVN Việt Nam</label>
-              <label><input type="checkbox" class="filter-source" value="TCVN_QT" checked> TCVN Quốc tế</label>
-            </fieldset>
             <div class="filter-group"><label class="filter-label" for="filter-year" data-i18n="filterYear">Năm</label><input id="filter-year" type="number" min="1900" max="2100" placeholder="—"></div>
             <div class="filter-group"><label class="filter-label" for="filter-status" data-i18n="filterStatus">Tình trạng</label>
               <select id="filter-status"><option value="" data-i18n="allStatuses">Tất cả</option><option value="active" data-i18n="statusActive">Còn hiệu lực</option><option value="withdrawn" data-i18n="statusWithdrawn">Hết hiệu lực</option></select>
             </div>
-            <p class="filter-note" data-i18n="filterNote">Bộ lọc áp dụng trên trang kết quả hiện tại (phía trình duyệt). API chỉ nhận từ khóa và số trang.</p>
           </aside>
 
           <div class="results-area">
@@ -445,7 +435,7 @@
             </div>
             <div class="empty-state" id="search-empty">
               <strong data-i18n="emptyTitle">Sẵn sàng tra cứu</strong>
-              <p data-i18n="emptyText">Nhập từ khóa ở trên để tìm tiêu chuẩn từ VSQI và tracuu.tcvn.vn.</p>
+              <p data-i18n="emptyText">Nhập từ khóa, tên hoặc mã tiêu chuẩn ở trên để bắt đầu tra cứu.</p>
             </div>
             <div class="results-list" id="search-results"></div>
             <div class="pagination-bar" id="pagination-bar" hidden>
@@ -455,7 +445,6 @@
                 <span id="pagination-current"></span>
                 <button class="button button-secondary button-small" id="next-page" type="button"><span data-i18n="nextPage">Trang sau</span> →</button>
               </div>
-              <span class="pagination-note" data-i18n="pagingNote">Phân trang áp dụng riêng cho từng nguồn dữ liệu.</span>
             </div>
             <div class="inspector-box" id="search-inspector" hidden>
               <div class="inspector-row"><span>GET</span><code id="search-request-url">—</code><button class="link-btn" data-copy-url="search" type="button" data-i18n="copyUrl">Sao chép URL</button></div>
@@ -501,9 +490,8 @@
       <!-- 03 Categories -->
       <section class="view-panel" id="view-categories" aria-labelledby="categories-title" hidden>
         <h1 id="categories-title" data-i18n="categoriesTitle">Danh mục chuyên ngành</h1>
-        <p class="page-subtitle" data-i18n="categoriesSubtitle">Khám phá kho tri thức theo lĩnh vực chuyên môn. Số lượng tài liệu được tra cứu trực tiếp từ API theo từ khóa của từng danh mục.</p>
+        <p class="page-subtitle" data-i18n="categoriesSubtitle">Khám phá kho tri thức theo lĩnh vực chuyên môn.</p>
         <div class="categories-grid" id="categories-grid"></div>
-        <p class="section-note" data-i18n="categoriesNote">Hệ thống hiện chưa có taxonomy riêng; mỗi danh mục là một truy vấn tìm kiếm theo chủ đề trên API hiện có.</p>
       </section>
 
       <!-- 04 Detail -->
@@ -512,9 +500,7 @@
         <div class="detail-lookup">
           <form id="detail-form" class="detail-lookup-form">
             <label class="field"><span class="field-label"><span data-i18n="detailCodeLabel">Số hiệu tiêu chuẩn</span> <span class="required">*</span></span><input id="detail-code-input" type="text" placeholder="TCVN 9143:2022" required></label>
-            <label class="field"><span class="field-label" data-i18n="detailSourceLabel">Nguồn</span>
-              <select id="detail-source-select"><option value="" data-i18n="autoSource">Tự động (VSQI → VN → QT)</option><option value="VSQI">VSQI</option><option value="TCVN_VN">TCVN Việt Nam</option><option value="TCVN_QT">TCVN Quốc tế</option></select>
-            </label>
+            <select id="detail-source-select" hidden aria-hidden="true" tabindex="-1"><option value="" selected></option><option value="VSQI">VSQI</option><option value="TCVN_VN">TCVN_VN</option><option value="TCVN_QT">TCVN_QT</option></select>
             <button class="button button-terracotta" type="submit"><span data-i18n="getDetail">Xem chi tiết</span></button>
           </form>
         </div>
@@ -524,12 +510,39 @@
 
         <div class="standard-detail" id="detail-groups" hidden>
           <div class="detail-layout">
-            <aside class="detail-cover" aria-label="Bìa tài liệu">
-              <div class="cover-org" id="detail-cover-org">—</div>
-              <div class="cover-kind" data-i18n="coverKind">TIÊU CHUẨN</div>
-              <div class="cover-code" id="detail-cover-code">—</div>
-              <div class="cover-art" aria-hidden="true"><svg viewBox="0 0 200 70"><path d="M0 52h200M0 60h200" stroke="#0b4f3a" stroke-width="2"/><path d="M20 46c14-12 32-16 54-15l66 3c18 1 27 5 29 12-26 4-96 4-149 0z" fill="#0b4f3a"/><path d="M24 45c30 3 100 3 140-1l-2 4c-40 3-100 3-134 1z" fill="#c2410c"/></svg></div>
-              <div class="cover-name" id="detail-cover-name"></div>
+            <aside class="detail-cover tone-tcvn" aria-label="Bìa tài liệu">
+              <div class="cover-spine" aria-hidden="true"></div>
+              <div class="cover-band">
+                <div class="cover-band-pattern" aria-hidden="true">
+                  <svg viewBox="0 0 260 124" preserveAspectRatio="xMidYMid slice" focusable="false">
+                    <defs>
+                      <pattern id="coverGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                        <path d="M 20 0 L 0 0 0 20" fill="none" stroke="currentColor" stroke-width="0.7" stroke-opacity="0.18"/>
+                      </pattern>
+                    </defs>
+                    <rect width="260" height="124" fill="url(#coverGrid)"/>
+                    <circle cx="222" cy="24" r="56" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.16"/>
+                    <circle cx="222" cy="24" r="34" fill="none" stroke="currentColor" stroke-width="0.8" stroke-opacity="0.14"/>
+                    <path d="M0 102 L260 102 M0 110 L260 110" stroke="currentColor" stroke-width="1" stroke-opacity="0.22"/>
+                  </svg>
+                </div>
+                <div class="cover-band-top">
+                  <span class="cover-org" id="detail-cover-org">—</span>
+                  <span class="cover-emblem" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="7" x2="16" y2="7"/><line x1="9" y1="11" x2="14" y2="11"/></svg>
+                  </span>
+                </div>
+                <div class="cover-kind" id="detail-cover-kind" data-i18n="coverKind">TIÊU CHUẨN</div>
+              </div>
+              <div class="cover-body">
+                <div class="cover-code" id="detail-cover-code">—</div>
+                <span class="cover-rule" aria-hidden="true"></span>
+                <div class="cover-name" id="detail-cover-name"></div>
+              </div>
+              <div class="cover-footer">
+                <span class="cover-brand">SMART<span class="brand-dot">.</span>RAIL</span>
+                <span class="cover-year" id="detail-cover-year" hidden></span>
+              </div>
             </aside>
             <div class="detail-main">
               <article class="detail-hero" id="detail-hero">
@@ -537,8 +550,6 @@
                   <div class="detail-badges">
                     <span class="detail-type badge badge-neutral" id="detail-type" hidden></span>
                     <span class="badge" id="detail-status-badge" hidden></span>
-                    <span class="badge badge-source" id="detail-source-badge" hidden></span>
-                    <span class="badge badge-db" id="detail-db-badge" hidden></span>
                     <span class="detail-year badge badge-neutral" id="detail-year" hidden></span>
                   </div>
                   <button class="button button-primary detail-hero-pdf-btn" id="detail-view-pdf-btn" type="button" hidden>
@@ -554,11 +565,6 @@
               </article>
               <dl class="detail-meta-rows" id="detail-meta-rows"></dl>
               <div class="detail-actions">
-                <a class="button button-terracotta" id="detail-source-link" href="#" target="_blank" rel="noreferrer" hidden>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                  <span data-i18n="viewAtSource">Xem tại nguồn gốc</span>
-                </a>
-                <span class="detail-fallback-links" id="detail-fallback-links" hidden></span>
                 <button class="button button-secondary" id="detail-preview-btn" type="button">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                   <span data-i18n="preview">Xem trước thông tin</span>
@@ -572,7 +578,6 @@
                   <span data-i18n="copyLink">Sao chép liên kết</span>
                 </button>
               </div>
-              <p class="detail-note" id="detail-nopdf-note" data-i18n="noPdfNote">API hiện chỉ cung cấp metadata của tiêu chuẩn; chưa có file PDF/DOCX để xem trực tuyến hoặc tải xuống trong hệ thống này.</p>
               <section class="detail-section standard-file-section" id="detail-standard-file-section" hidden>
                 <div class="detail-section-heading"><h3 data-i18n="standardFileTitle">File tiêu chuẩn</h3></div>
                 <div id="detail-standard-file-body"></div>
@@ -581,7 +586,7 @@
                 <div class="detail-section-heading"><h3 data-i18n="manualTitle">Nhập / sửa metadata (admin)</h3></div>
                 <div id="detail-manual-body"></div>
               </section>
-              <div class="response-tabs" role="tablist" aria-label="Chi tiết">
+              <div class="response-tabs is-single-tab" role="tablist" aria-label="Chi tiết">
                 <button class="response-tab is-active" data-response-tab="detail-fields" type="button" role="tab"><span data-i18n="fieldsTab">Thông tin</span></button>
                 <button class="response-tab" data-response-tab="detail-raw" type="button" role="tab" hidden><span data-i18n="rawJson">Raw JSON</span></button>
               </div>
@@ -631,9 +636,8 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
               </button>
             </div>
-            <p class="detail-note" data-i18n="previewNote">Đây là bản tóm tắt thông tin của tiêu chuẩn. Thư viện chưa có file PDF cho tiêu chuẩn này; vui lòng xem tại nguồn gốc hoặc liên hệ quản trị thư viện để được hỗ trợ.</p>
+            <p class="detail-note" data-i18n="previewNote">Thông tin tóm tắt của tiêu chuẩn.</p>
             <div id="preview-body"></div>
-            <a class="button button-terracotta" id="preview-source-link" href="#" target="_blank" rel="noreferrer" hidden><span data-i18n="viewAtSource">Xem tại nguồn gốc</span></a>
           </div>
         </div>
       </section>
@@ -643,7 +647,7 @@
         <div class="page-heading">
           <div>
             <h1 id="documents-title" data-i18n="documentsTitle">Tài liệu thư viện</h1>
-            <p class="page-subtitle" data-i18n="documentsSubtitle">Tải tài liệu lên thư viện số của Viện (dịch vụ elib). Chỉ tài khoản admin hoặc editor mới được tải lên.</p>
+            <p class="page-subtitle" data-i18n="documentsSubtitle">Tải lên và quản lý tài liệu trong thư viện số của Viện. Chỉ tài khoản admin hoặc editor mới được tải lên.</p>
           </div>
           <div class="endpoint-chip" hidden><span class="method method-get">ELIB</span><code>/api/elib/*</code></div>
         </div>
@@ -752,7 +756,7 @@
         <p class="section-note" data-i18n="elibSessionNote">Danh sách này chỉ gồm các file bạn vừa tải lên trong phiên làm việc hiện tại (không lưu lại khi tải lại trang).</p>
         <div class="elib-session-list" id="elib-session-list"></div>
         <div class="empty-state" id="elib-session-empty"><strong data-i18n="elibSessionEmptyTitle">Chưa tải lên tài liệu nào trong phiên này</strong><p data-i18n="elibSessionEmptyText">Tài liệu tải lên thành công sẽ xuất hiện tại đây kèm liên kết tải xuống.</p></div>
-        <p class="section-note" data-i18n="elibPhase4Note">Duyệt và quản lý danh sách tài liệu (lọc, sửa, ẩn/xóa, phiên bản mới) sẽ có ở Giai đoạn 4. Hiện tại elib chưa có API danh sách tài liệu.</p>
+        <p class="section-note" data-i18n="elibPhase4Note">Tìm và xem tài liệu đã tải lên tại mục Tìm kiếm → File tài liệu.</p>
       </section>
 
       <!-- Quản trị người dùng (elib, chỉ admin) -->
@@ -935,7 +939,7 @@
       <!-- 06 My Library -->
       <section class="view-panel" id="view-library" aria-labelledby="library-title" hidden>
         <h1 id="library-title" data-i18n="libraryTitle">Thư viện cá nhân</h1>
-        <p class="page-subtitle" data-i18n="librarySubtitle">Tài liệu đã lưu và đã xem gần đây trên trình duyệt này (lưu bằng localStorage, chưa đồng bộ theo tài khoản).</p>
+        <p class="page-subtitle" data-i18n="librarySubtitle">Danh sách tài liệu đã lưu và đã xem gần đây của bạn.</p>
         <div class="section-head"><span class="section-bar" aria-hidden="true"></span><h2 data-i18n="favorites">Tài liệu đã lưu</h2><span class="section-count" id="library-favorites-count">0</span></div>
         <div class="library-list" id="library-favorites"></div>
         <div class="empty-state" id="library-favorites-empty">
@@ -959,9 +963,10 @@
             <div class="footer-brand"><strong>Smart<span class="brand-dot">.</span>Rail</strong><small>DIGITAL LIBRARY</small></div>
             <div class="footer-org"><strong data-i18n="institute">Viện Công nghệ Đường sắt &amp; TOD</strong><span data-i18n="footerTagline">Smart.Rail – Kết nối tri thức, kiến tạo tương lai</span></div>
             <nav class="footer-links" aria-label="Liên kết cuối trang">
-              <a href="https://tieuchuan.vsqi.gov.vn" target="_blank" rel="noreferrer">VSQI ↗</a>
-              <a href="http://tracuu.tcvn.vn/sdomain/front/" target="_blank" rel="noreferrer">TCVN ↗</a>
-              <a href="/health" target="_blank" rel="noreferrer"><span data-i18n="health">Trạng thái dịch vụ</span></a>
+              <button type="button" class="footer-nav-btn" data-goto-view="home" data-i18n="navHome">Trang chủ</button>
+              <button type="button" class="footer-nav-btn" data-goto-view="search" data-i18n="navSearch">Tìm kiếm</button>
+              <button type="button" class="footer-nav-btn" data-goto-view="categories" data-i18n="navCategories">Danh mục</button>
+              <button type="button" class="footer-nav-btn" data-goto-view="library" data-i18n="navLibrary">Thư viện cá nhân</button>
             </nav>
             <button class="to-top" id="to-top" type="button" aria-label="Về đầu trang">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>

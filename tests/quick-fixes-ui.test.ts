@@ -41,24 +41,34 @@ describe('canSeeDebugTools — chỉ admin đang hoạt động mới thấy deb
   });
 });
 
-describe('copy PDF + trang chủ không còn ngôn ngữ kỹ thuật gây hiểu nhầm', () => {
-  it('previewNote nói thư viện chưa có file PDF cho tiêu chuẩn này (VI/EN, HTML + i18n)', () => {
-    expect(indexHtml).toContain('Thư viện chưa có file PDF cho tiêu chuẩn này');
-    expect(playgroundJs).toContain('Thư viện chưa có file PDF cho tiêu chuẩn này');
-    expect(playgroundJs).toContain('The library does not have a PDF file for this standard yet');
-    expect(indexHtml).not.toContain('chưa có trình xem PDF trực tuyến');
-    expect(playgroundJs).not.toContain('chưa có trình xem PDF trực tuyến');
-    expect(playgroundJs).not.toContain('no online PDF viewer');
+describe('copy giao diện sạch, không còn clutter nguồn/API/PDF', () => {
+  it('loại bỏ thông báo API metadata, nút xem tại nguồn gốc, liên kết VSQI/TCVN ngoài và nâng cấp bìa sách', () => {
+    expect(indexHtml).not.toContain('API hiện chỉ cung cấp metadata');
+    expect(indexHtml).not.toContain('chưa có file PDF');
+    expect(indexHtml).not.toContain('Xem tại nguồn gốc');
+    expect(indexHtml).not.toContain('id="detail-nopdf-note"');
+    expect(indexHtml).not.toContain('id="detail-source-link"');
+    expect(indexHtml).not.toContain('id="detail-source-badge"');
+    expect(indexHtml).not.toContain('VSQI ↗');
+    expect(indexHtml).not.toContain('tracuu.tcvn.vn');
+    expect(indexHtml).toContain('cover-spine');
+    expect(indexHtml).toContain('cover-band');
+    expect(indexHtml).toContain('cover-body');
+    expect(indexHtml).toContain('cover-footer');
+    expect(indexHtml).toContain('detail-cover-year');
   });
 
-  it('recentNote tĩnh khớp i18n render (file elib mới nhất), collectionsNote bỏ chữ API', () => {
-    const recent = 'Các file mới nhất được tải lên thư viện số (elib), mới nhất trước.';
-    expect(indexHtml).toContain(recent);
-    expect(playgroundJs).toContain(recent);
+  it('previewNote, recentNote, collectionsNote dùng copy sạch VI/EN khớp HTML + i18n', () => {
+    expect(indexHtml).toContain('Thông tin tóm tắt của tiêu chuẩn.');
+    expect(playgroundJs).toContain("previewNote: 'Thông tin tóm tắt của tiêu chuẩn.'");
+    expect(playgroundJs).toContain("previewNote: 'Summary information for this standard.'");
+    expect(indexHtml).toContain('Các tài liệu mới nhất trong thư viện số.');
+    expect(playgroundJs).toContain("recentNote: 'Các tài liệu mới nhất trong thư viện số.'");
+    expect(playgroundJs).toContain("recentNote: 'The newest documents added to the digital library.'");
+    expect(indexHtml).toContain('Khám phá nhanh tài liệu theo các chủ đề trọng tâm.');
+    expect(playgroundJs).toContain("collectionsNote: 'Khám phá nhanh tài liệu theo các chủ đề trọng tâm.'");
+    expect(playgroundJs).toContain("collectionsNote: 'Quickly explore documents by core topics.'");
     expect(indexHtml).not.toContain('tải trực tiếp từ API tìm kiếm và sắp xếp theo năm');
-    expect(indexHtml).toContain('Các bộ sưu tập là lối tắt tìm kiếm theo chủ đề trong thư viện.');
-    expect(playgroundJs).toContain('Các bộ sưu tập là lối tắt tìm kiếm theo chủ đề trong thư viện.');
-    expect(playgroundJs).toContain('Collections are topic shortcuts for searching the library.');
     expect(indexHtml).not.toContain('kết quả luôn được tra cứu trực tiếp từ API');
     expect(playgroundJs).not.toContain('results are always queried live from the API');
   });
@@ -111,6 +121,8 @@ describe('debug UI ẩn mặc định, chỉ admin đang hoạt động mới th
     expect(debug).toContain("elibAuthStatus === 'ok' && canSeeDebugTools(elibUser)");
     expect(debug).toContain("$$('.endpoint-chip')");
     expect(debug).toContain('detail-raw');
+    expect(debug).toContain('is-single-tab');
+    expect(debug).toContain('#detail-source');
     const header = sliceBetween('function renderHeaderAuth()', 'async function refreshElibAuth()');
     expect(header).toContain('renderDebugTools()');
   });
