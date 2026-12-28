@@ -9,6 +9,29 @@
 		-Server
 	}
 
+	# OIDC SSO routes cho elib-service (Phase 4): chỉ mở đúng 4 endpoint OIDC,
+	# chuyển thẳng sang elib-service:3200 (1 hop, khớp TRUSTED_PROXIES=caddy / TRUST_PROXY=true).
+	# Trên tecco1 (block `elib.smart-rail.vn` thuộc patch production), ghép nguyên khối
+	# `@elib_auth` + `handle @elib_auth` này vào TRƯỚC `handle` mặc định; KHÔNG sửa các
+	# block cde / esign / auth hay rule chặn /admin/*, /realms/master/*.
+	# Lưu ý: container Caddy cần nối mạng `elib-net` để gọi `elib-service:3200`; nếu
+	# elib-service gọi discovery/token/JWKS hoặc Keycloak gọi backchannel-logout nội bộ
+	# không qua hairpin NAT, dùng alias Docker/extra_hosts `auth.smart-rail.vn` tới
+	# listener 443 của Caddy container.
+	@elib_auth path /auth/login /auth/callback /auth/logout /auth/backchannel-logout
+	handle @elib_auth {
+		reverse_proxy elib-service:3200 {
+			header_up Host {http.request.hostport}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Real-IP {remote_host}
+			transport http {
+				dial_timeout 10s
+				response_header_timeout 30s
+			}
+		}
+	}
+
 	handle /api/elib/* {
 		request_body {
 			max_size 220MB

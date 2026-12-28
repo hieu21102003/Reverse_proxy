@@ -133,6 +133,26 @@ const ELIB_ALLOWLIST_STANDARDS_GET = new Set(['standards/widget-config']);
 const ELIB_ALLOWLIST_STANDARDS_POST = new Set(['standards/chat']);
 
 /**
+ * Strict allowlist for elib OIDC endpoints proxied directly at `/auth/*`
+ * (Phase 4). Only the 4 endpoints below with their exact HTTP methods are
+ * forwarded to `{ELIB_BASE_URL}/auth/*`; everything else returns 404.
+ */
+const ELIB_AUTH_ALLOWLIST: Record<string, ReadonlySet<string>> = {
+  login: new Set(['GET']),
+  callback: new Set(['GET']),
+  logout: new Set(['GET', 'POST']),
+  'backchannel-logout': new Set(['POST'])
+};
+
+/** Max body size for `/auth/*` requests (backchannel logout JWT form POST). */
+const ELIB_AUTH_BODY_LIMIT = 64 * 1024;
+
+function isAuthAllowlisted(wildcard: string, method: string): boolean {
+  const allowed = ELIB_AUTH_ALLOWLIST[wildcard];
+  return allowed !== undefined && allowed.has(method);
+}
+
+/**
  * Path-traversal guard for the wildcard segment. Checks both the raw
  * (still percent-encoded) request path and the decoded wildcard:
  * `..` segments, `%2e` (encoded dot) and `%2f` (encoded slash) are
@@ -259,7 +279,10 @@ export function registerElibProxy(app: FastifyInstance, overrides: Partial<ElibP
     done(null, payload);
   });
 
-  const handler = async (
+  const createProxyHandler = (
+    upstreamPrefix: '/api' | '/auth',
+    allowCheck: (wildcard: string, method: string) => boolean
+  ) => async (
     request: { method: string; url: string; headers: Record<string, string | string[] | undefined>; body?: unknown; params?: unknown; raw: { on: (event: string, listener: () => void) => void } },
     reply: {
       code: (status: number) => { send: (payload: unknown) => unknown };
@@ -294,13 +317,13 @@ export function registerElibProxy(app: FastifyInstance, overrides: Partial<ElibP
         error: { code: 'ELIB_BAD_PATH', message: 'Đường dẫn không hợp lệ.' }
       });
     }
-    if (!isAllowlisted(wildcard, String(request.method).toUpperCase())) {
+    if (!allowCheck(wildcard, String(request.method).toUpperCase())) {
       return reply.code(404).send({
         error: { code: 'ELIB_ROUTE_NOT_FOUND', message: 'Đường dẫn tài liệu không tồn tại.' }
       });
     }
 
-    const target = `${opts.baseUrl}/api/${wildcard}${queryString}`;
+    const target = `${opts.baseUrl}${upstreamPrefix}/${wildcard}${queryString}`;
 
     const method = request.method.toUpperCase();
     const headers = forwardRequestHeaders(request.headers);
@@ -358,6 +381,10 @@ export function registerElibProxy(app: FastifyInstance, overrides: Partial<ElibP
     return reply;
   };
 
+  const handler = createProxyHandler('/api', isAllowlisted);
+  const authHandler = createProxyHandler('/auth', isAuthAllowlisted);
+
   app.all('/api/elib/*', { config: { rateLimit: false }, bodyLimit: ELIB_PROXY_BODY_LIMIT }, handler as never);
   app.all('/api/elib', { config: { rateLimit: false }, bodyLimit: ELIB_PROXY_BODY_LIMIT }, handler as never);
+  app.all('/auth/*', { config: { rateLimit: false }, bodyLimit: ELIB_AUTH_BODY_LIMIT }, authHandler as never);
 }

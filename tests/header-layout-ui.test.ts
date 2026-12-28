@@ -104,8 +104,8 @@ describe('thanh viewer gọn một hàng', () => {
     expect(playgroundCss).toContain('.doc-viewer-bar { padding: 6px 8px; gap: 6px; }');
   });
 
-  it('cache-bust asset playground lên ?v=25', () => {
-    expect(indexHtml).toContain('playground.css?v=25');
-    expect(indexHtml).toContain('playground.js?v=25');
+  it('cache-bust asset playground lên ?v=26', () => {
+    expect(indexHtml).toContain('playground.css?v=26');
+    expect(indexHtml).toContain('playground.js?v=26');
   });
 });

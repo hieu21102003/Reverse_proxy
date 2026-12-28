@@ -576,6 +576,7 @@
    * và khóa tạm đều là lỗi chung 401 (chống dò tài khoản).
    */
   function loginErrorKey(status, code) {
+    if (code === 'SSO_REQUIRED') return 'loginSsoRequired';
     if (code === 'ACCOUNT_PENDING') return 'loginPending';
     if (code === 'ACCOUNT_NOT_ACTIVE') return 'loginNotActive';
     if (code === 'RATE_LIMITED' || code === 'RATE_LIMIT_BANNED' || status === 429) return 'loginRateLimited';
@@ -3424,6 +3425,9 @@
         networkError: 'Không kết nối được tới máy chủ. Kiểm tra kết nối mạng rồi thử lại.', yearPrefix: 'Năm ban hành',
         documentsTitle: 'Tài liệu thư viện', documentsSubtitle: 'Tải lên và quản lý tài liệu trong thư viện số của Viện. Chỉ tài khoản admin hoặc editor mới được tải lên.',
         elibLoginTitle: 'Đăng nhập thư viện', elibLoginNote: 'Đăng nhập bằng email hoặc tên đăng nhập. Chưa có tài khoản? Đăng ký bên dưới, tài khoản sẽ chờ quản trị viên duyệt.',
+        elibSsoLogin: 'Đăng nhập SSO nhân viên',
+        elibSsoNote: 'Nhân viên đã liên kết IAM bắt buộc đăng nhập qua SSO (mật khẩu cục bộ sẽ bị chặn 403). Khách ngoài sử dụng form đăng nhập bên dưới.',
+        elibLocalLoginDivider: 'Hoặc đăng nhập khách ngoài (cục bộ)',
         elibIdentifier: 'Email hoặc tên đăng nhập',
         elibEmail: 'Email', elibPassword: 'Mật khẩu', elibLogout: 'Đăng xuất', elibSignedInAs: 'Đã đăng nhập: {email} (quyền: {role})',
         elibNoPermissionTitle: 'Bạn không có quyền upload', elibNoPermissionText: 'Chỉ tài khoản admin hoặc editor mới được tải tài liệu lên. Liên hệ quản trị thư viện nếu bạn cần quyền này.',
@@ -3525,6 +3529,7 @@
         loginPending: 'Tài khoản của bạn đang chờ quản trị viên duyệt. Vui lòng thử lại sau.',
         loginNotActive: 'Tài khoản không thể đăng nhập. Vui lòng liên hệ quản trị viên.',
         loginRateLimited: 'Bạn đã thử đăng nhập quá nhiều lần. Vui lòng chờ một lát rồi thử lại.',
+        loginSsoRequired: 'Tài khoản này đã liên kết IAM và bắt buộc đăng nhập SSO (403). Vui lòng bấm "Đăng nhập SSO nhân viên".',
         changePasswordTitle: 'Đổi mật khẩu', changePasswordNote: 'Bạn đang dùng mật khẩu tạm do quản trị viên cấp. Vui lòng đặt mật khẩu mới trước khi tiếp tục sử dụng.',
         changeCurrentPassword: 'Mật khẩu hiện tại', changeNewPassword: 'Mật khẩu mới', changePasswordSubmit: 'Đổi mật khẩu',
         changeWrongCurrent: 'Mật khẩu hiện tại không đúng.', changeFailed: 'Không đổi được mật khẩu. Vui lòng thử lại sau.',
@@ -3738,6 +3743,9 @@
         networkError: 'Unable to reach the server. Check your network connection and retry.', yearPrefix: 'Year',
         documentsTitle: 'Library documents', documentsSubtitle: 'Upload and manage documents in the Institute digital library. Only admin or editor accounts may upload.',
         elibLoginTitle: 'Library sign-in', elibLoginNote: 'Sign in with your email or username. No account yet? Register below; an administrator must approve it first.',
+        elibSsoLogin: 'Staff SSO sign-in',
+        elibSsoNote: 'Staff linked to IAM must sign in via SSO (local password sign-in is blocked with 403). External users can use the local form below.',
+        elibLocalLoginDivider: 'Or external local sign-in',
         elibIdentifier: 'Email or username',
         elibEmail: 'Email', elibPassword: 'Password', elibLogout: 'Sign out', elibSignedInAs: 'Signed in: {email} (role: {role})',
         elibNoPermissionTitle: 'You do not have upload permission', elibNoPermissionText: 'Only admin or editor accounts may upload documents. Contact the library administrator if you need this permission.',
@@ -3839,6 +3847,7 @@
         loginPending: 'Your account is awaiting administrator approval. Please try again later.',
         loginNotActive: 'This account cannot sign in. Please contact an administrator.',
         loginRateLimited: 'Too many sign-in attempts. Please wait a moment and try again.',
+        loginSsoRequired: 'This account is linked to IAM and requires SSO sign-in (403). Please click "Staff SSO sign-in".',
         changePasswordTitle: 'Change password', changePasswordNote: 'You are using a temporary password issued by an administrator. Please set a new password before continuing.',
         changeCurrentPassword: 'Current password', changeNewPassword: 'New password', changePasswordSubmit: 'Change password',
         changeWrongCurrent: 'The current password is incorrect.', changeFailed: 'Could not change the password. Please try again later.',
@@ -7535,6 +7544,10 @@
     });
     $('#header-upload-btn').addEventListener('click', () => showView('documents'));
     $('#header-logout-btn').addEventListener('click', async () => {
+      if (elibUser?.authMethod === 'oidc') {
+        window.location.assign('/auth/logout');
+        return;
+      }
       await elibFetchJson('/auth/logout', { method: 'POST' });
       elibUser = null;
       elibAuthStatus = 'anon';
@@ -7574,6 +7587,10 @@
       errorBox.textContent = t(loginErrorKey(result.status ?? 0, result.errorCode || null));
     });
     $('#elib-logout-btn').addEventListener('click', async () => {
+      if (elibUser?.authMethod === 'oidc') {
+        window.location.assign('/auth/logout');
+        return;
+      }
       await elibFetchJson('/auth/logout', { method: 'POST' });
       elibUser = null;
       elibAuthStatus = 'anon';

@@ -151,8 +151,8 @@ describe('debug UI, Raw JSON, Thông tin nguồn và inspector đã bị gỡ kh
     expect(indexHtml).not.toContain('id="heroCardBg"');
   });
 
-  it('cache-bust asset playground lên ?v=25', () => {
-    expect(indexHtml).toContain('playground.css?v=25');
-    expect(indexHtml).toContain('playground.js?v=25');
+  it('cache-bust asset playground lên ?v=26', () => {
+    expect(indexHtml).toContain('playground.css?v=26');
+    expect(indexHtml).toContain('playground.js?v=26');
   });
 });

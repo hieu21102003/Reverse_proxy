@@ -9,8 +9,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/playground.css?v=25">
-    <script src="/playground.js?v=25" defer></script>
+    <link rel="stylesheet" href="/playground.css?v=26">
+    <script src="/playground.js?v=26" defer></script>
     <script src="/legal-widget.js" defer></script>
   </head>
   <body>
@@ -728,6 +728,14 @@
 
         <div class="elib-card" id="elib-login-box" hidden>
           <h2 data-i18n="elibLoginTitle">Đăng nhập thư viện</h2>
+          <div class="elib-sso-box" id="elib-sso-box">
+            <a class="button button-primary elib-sso-btn" id="elib-sso-login-btn" href="/auth/login">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span data-i18n="elibSsoLogin">Đăng nhập SSO nhân viên</span>
+            </a>
+            <p class="section-note elib-sso-note" id="elib-sso-note" data-i18n="elibSsoNote">Nhân viên đã liên kết IAM bắt buộc đăng nhập qua SSO (mật khẩu cục bộ sẽ bị chặn 403). Khách ngoài sử dụng form đăng nhập bên dưới.</p>
+          </div>
+          <div class="elib-login-divider" aria-hidden="true"><span data-i18n="elibLocalLoginDivider">Hoặc đăng nhập khách ngoài (cục bộ)</span></div>
           <p class="section-note" data-i18n="elibLoginNote">Đăng nhập bằng email hoặc tên đăng nhập. Chưa có tài khoản? Đăng ký bên dưới, tài khoản sẽ chờ quản trị viên duyệt.</p>
           <form id="elib-login-form" class="elib-login-form">
             <label class="field"><span class="field-label" data-i18n="elibIdentifier">Email hoặc tên đăng nhập</span><input id="elib-email" type="text" autocomplete="username" required></label>
