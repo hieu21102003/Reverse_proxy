@@ -9,6 +9,13 @@ services:
       - no-new-privileges:true
     ports:
       - "8443:8443"
+    # Nối thêm mạng `elib-net` để Caddy gọi thẳng `elib-service:3200` cho /auth/*.
+    # Production: nếu elib-service gọi discovery/token/JWKS hoặc nhận backchannel-logout
+    # nội bộ không qua hairpin NAT, cấu hình alias Docker/extra_hosts `auth.smart-rail.vn`
+    # trỏ tới listener 443 của Caddy container.
+    networks:
+      - default
+      - elib-net
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - /opt/esign-app/esign/pki-data/server/server.crt:/etc/caddy/certs/server.crt:ro
